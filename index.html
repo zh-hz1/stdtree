@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#ffffff">
 <title>树图 · 在线思维导图</title>
 <style>
 :root{
@@ -16,11 +18,13 @@
   --sh3:0 12px 40px rgba(26,35,48,.16);
 }
 *{box-sizing:border-box}
+html{color-scheme:light only}
 html,body{margin:0;height:100%}
 body{
   font-family:var(--ui); color:var(--ink); background:var(--paper);
   height:100vh; width:100vw; overflow:hidden;
   -webkit-font-smoothing:antialiased;
+  color-scheme:light only;
 }
 body>.modal,body>#drop,body>#fileIn,body>script,body>#ctx,body>#help
 {position:absolute;pointer-events:none}
