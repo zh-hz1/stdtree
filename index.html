@@ -373,6 +373,46 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
   box-shadow:var(--sh3)}
 #drop p{margin:10px 0 0;font-size:14px;font-weight:700}
 #drop small{color:var(--faint);font-size:12px}
+
+/* ═══════════════════════════════════════════════════════════════════
+   窄屏适配（手机 / 平板）
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 1180px){
+  .brand h1 .sub{display:none}
+  .search input{width:150px}
+  .seg[title="字号"]{display:none}
+  .tb span,.tb .lbl{display:none}
+  .tb{padding:0 7px}
+}
+@media (max-width: 980px){
+  aside{position:absolute;right:0;top:0;bottom:0;z-index:25;
+    box-shadow:-8px 0 28px rgba(26,35,48,.13);
+    transform:translateX(100%);transition:transform .22s ease}
+  body.aside-on aside{transform:none}
+  #stage{width:100%}
+  .search{display:none}
+  .seg[title="布局方向"] .segb{padding:0 6px;font-size:10.5px}
+  #btnAside{display:flex !important}
+}
+@media (max-width: 640px){
+  header{gap:6px;padding:0 8px}
+  .brand p{display:none}
+  .brand h1{font-size:13px}
+  .seg[title="布局方向"]{display:none}
+  #btnAside{margin-left:auto}
+  .tb{padding:0 6px}
+  .vtabs{padding:0 6px}
+  .vtab .nm{max-width:88px}
+  aside{width:100%;flex:1 1 auto}
+  .zoombar{right:8px;bottom:8px}
+  #help{padding:0}
+  .hbox{padding:18px 16px;border-radius:0;max-height:100vh;height:100%}
+  .hgrid{grid-template-columns:1fr;gap:14px}
+  .tpl{grid-template-columns:1fr}
+  .modal{padding:0}
+  .mbox{border-radius:0;max-height:100vh;height:100%;max-width:100%}
+  .hrow .kk{flex:0 0 78px;font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -432,6 +472,9 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
     </button>
     <button class="tb pri" id="btnExport" title="导出与分享">
       <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>导出
+    </button>
+    <button class="tb" id="btnAside" title="面板" style="display:none">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
   </div>
 </header>
@@ -1183,11 +1226,27 @@ function fitView(){
   const st=$('#stage');
   const w=+SVG.getAttribute('width'), h=+SVG.getAttribute('height');
   const sw=st.clientWidth, sh=st.clientHeight;
-  const pad=36;
-  const k=Math.min((sw-pad*2)/w,(sh-pad*2)/h,1.4);
-  VIEW.k=Math.max(.08,k);
-  VIEW.tx=(sw-w*VIEW.k)/2;
-  VIEW.ty=(sh-h*VIEW.k)/2;
+  const pad=30;
+  const kFit=Math.min((sw-pad*2)/w,(sh-pad*2)/h,1.4);
+
+  // 最小可读：正文 13px × fs × k 低于 8.5px 就没法看，改用「铺满宽度 + 可平移」
+  const MIN_PX=8.5;
+  const kMin=MIN_PX/(13*(ST.fs||1));
+  let k;
+  if (kFit>=kMin){
+    k=kFit;
+    VIEW.tx=(sw-w*k)/2;
+    VIEW.ty=(sh-h*k)/2;
+  } else {
+    // 铺满宽度，但保证不低于可读下限
+    k=Math.max(kMin,Math.min((sw-pad*2)/w,1.4));
+    VIEW.tx=(sw-w*k)/2;
+    // 让中心节点垂直居中
+    const root=LAY&&LAY.byId.get(D.root.id);
+    const cy=root?root.y+root.h/2:h/2;
+    VIEW.ty=Math.max(16, sh/2-cy*k);
+  }
+  VIEW.k=Math.max(.06,k);
   applyView();
 }
 function zoomAt(cx,cy,f){
@@ -2377,6 +2436,10 @@ function bindUI(){
   $('#btnHelp').onclick=()=>$('#help').classList.add('on');
   $('#helpClose').onclick=()=>$('#help').classList.remove('on');
   $('#btnAddChild').onclick=()=>addChild(ST.sel||D.root.id);
+  $('#btnAside').onclick=()=>{
+    document.body.classList.toggle('aside-on');
+    setTimeout(()=>fitView(),240);
+  };
 
   $('#mtSave').onclick=()=>{
     D.title=$('#mtTitle').value.trim()||'未命名';
