@@ -1237,7 +1237,7 @@ function buildSVG(){
       return {f, lw};
     });
     segs.forEach(sg=>{
-      const lines=wrapText(sg.f.text, Math.min(inner*0.62, 420), fbase);
+      const lines=wrapText(sg.f.text, Math.min(inner*0.78, 640), fbase);
       const tw=Math.max(...lines.map(l=>measure(l,fbase)));
       const bw=sg.lw+tw+18;
       if (curW+bw>inner && curRow.length){ rowsBox.push(curRow); curRow=[]; curW=0; }
