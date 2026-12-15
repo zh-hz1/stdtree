@@ -686,8 +686,14 @@ function wrapText(text,maxW,size,bold){
    树模型
    ═══════════════════════════════════════════════════════════════════ */
 function newNode(text,sub,color){
-  return {id:uid(), text:text||'新节点', sub:sub||'', note:'',
+  return {id:uid(), text:text||'新节点', sub:sub||'', note:'', fn:'',
           color:color||'', collapsed:false, children:[]};
+}
+/* 图注序号解析："1,2" / "1，2" / [1,2] → ['1','2'] */
+function parseFn(v){
+  if (!v) return [];
+  if (Array.isArray(v)) return v.filter(x=>x!=null).map(String);
+  return String(v).split(/[,，、\s]+/).map(s=>s.trim()).filter(Boolean);
 }function walk(n,fn,parent){
   if (!n) return;
   fn(n,parent);
@@ -1199,9 +1205,112 @@ function buildSVG(){
         fill:col,'text-anchor':'middle'},g);
       t.textContent=(n.children||[]).length;
     }
+
+    // 图注序号角标（右上角上标）
+    const fns=parseFn(n.fn);
+    if (fns.length && ST.showFn!==false){
+      const label=fns.join(',');
+      const fs=Math.max(8,9.5*(ST.fs||1));
+      const wBadge=measure(label,fs,true)+8;
+      const bx=it.x+it.w-wBadge-3, by=it.y+2;
+      add('rect',{x:bx,y:by,width:wBadge,height:fs*1.35,rx:fs*0.42,
+        fill:'#EEF3FA',stroke:'#B9C6D4','stroke-width':0.8},g);
+      const tb=add('text',{x:bx+wBadge/2,y:by+fs*1.08,'font-size':fs,
+        'font-weight':700,fill:'#3D4A5C','text-anchor':'middle'},g);
+      tb.textContent=label;
+    }
   });
 
+  /* ── 图底图注（脚注） ── */
+  const fnList=collectFn();
+  if (fnList.length && ST.showFn!==false){
+    const fbase=Math.max(8.4,9.6*(ST.fs||1));
+    const colGap=14;
+    const inner=W-PAD*2;
+    // 先排版成若干行（按序号升序，每行尽量放满）
+    const rowsBox=[];
+    let curRow=[];
+    let curW=0;
+    const segs=fnList.map(f=>{
+      const lbl=f.no+' ';
+      const lw=measure(lbl,fbase,true);
+      return {f, lw};
+    });
+    segs.forEach(sg=>{
+      const lines=wrapText(sg.f.text, Math.min(inner*0.62, 420), fbase);
+      const tw=Math.max(...lines.map(l=>measure(l,fbase)));
+      const bw=sg.lw+tw+18;
+      if (curW+bw>inner && curRow.length){ rowsBox.push(curRow); curRow=[]; curW=0; }
+      curRow.push({sg, lines, bw, tw});
+      curW+=bw+colGap;
+    });
+    if (curRow.length) rowsBox.push(curRow);
+
+    let totalH=0;
+    rowsBox.forEach(r=>{
+      const maxLines=Math.max(...r.map(x=>x.lines.length));
+      totalH+=maxLines*fbase*1.62+6;
+    });
+
+    const footTop=H+14;
+    const footH=totalH+8;
+    const H2=H+footH+PAD*0.6;
+
+    // 分隔线
+    add('line',{x1:PAD,y1:footTop-6,x2:W-PAD,y2:footTop-6,
+      stroke:'#D8DFE7','stroke-width':1});
+    const tf=add('text',{x:PAD,y:footTop+fbase*0.9,'font-size':Math.max(9,10*(ST.fs||1)),
+      'font-weight':700,fill:'#3D4A5C'});
+    tf.textContent='图注';
+
+    let yy=footTop+fbase*2.2;
+    rowsBox.forEach(r=>{
+      let xx=PAD+34;
+      r.forEach(item=>{
+        const f=item.sg.f;
+        add('text',{x:xx,y:yy,'font-size':fbase,'font-weight':700,fill:'#B3382C'})
+          .textContent=f.no;
+        item.lines.forEach((ln,i)=>{
+          add('text',{x:xx+item.sg.lw,y:yy+i*fbase*1.62,'font-size':fbase,fill:'#3D4A5C'})
+            .textContent=ln;
+        });
+        xx+=item.bw+colGap;
+      });
+      yy+=Math.max(...r.map(x=>x.lines.length))*fbase*1.62+6;
+    });
+
+    svg.setAttribute('height',Math.round(H2));
+    svg.setAttribute('viewBox',`0 0 ${W} ${Math.round(H2)}`);
+    LAY.footH=Math.round(H2)-H;
+    return svg;
+  }
+  LAY.footH=0;
   return svg;
+}
+
+/* 收集图注：优先用 D.footnotes 显式列表（序号→正文），
+   若节点 fn 里出现未在列表中的序号，则回退用节点文字作为说明 */
+function collectFn(){
+  const explicit=(D.footnotes||[]).filter(x=>x&&x.no);
+  const arr=[...explicit.map(x=>({no:String(x.no), text:String(x.text||'')}))];
+  const have=new Set(arr.map(x=>x.no));
+  const fallback=[];
+  walkAll(D.root,n=>{
+    parseFn(n.fn).forEach(no=>{
+      if (have.has(no)) return;
+      have.add(no);
+      fallback.push({no, text:(n.text||'')+(n.sub?('　'+n.sub):'')});
+    });
+  });
+  arr.push(...fallback);
+  arr.sort((a,b)=>{
+    const an=parseFloat(a.no), bn=parseFloat(b.no);
+    if (!isNaN(an)&&!isNaN(bn)&&an!==bn) return an-bn;
+    if (!isNaN(an)&&isNaN(bn)) return -1;
+    if (isNaN(an)&&!isNaN(bn)) return 1;
+    return a.no.localeCompare(b.no,'zh');
+  });
+  return arr;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1861,6 +1970,8 @@ function renderNodePane(){
   </div>
   <div class="fld"><label>文字</label><input type="text" id="nfText" value="${esc(n.text||'')}"></div>
   <div class="fld"><label>副标题（可留空）</label><input type="text" id="nfSub" value="${esc(n.sub||'')}"></div>
+  <div class="fld"><label>图注序号（多个用逗号分隔，如 1,2）</label>
+    <input type="text" id="nfFn" value="${esc(n.fn||'')}" placeholder="留空则无角标"></div>
   <div class="fld"><label>颜色</label><div class="swatches" id="nfSw">
     ${PALETTE.map(c=>`<span class="sw2 ${n.color===c?'on':''}" data-c="${c}" style="background:${c}"></span>`).join('')}
     <span class="sw2 ${!n.color?'on':''}" data-c="" style="background:#fff;border:1px dashed #C8D2DC"></span>
@@ -1900,9 +2011,11 @@ function renderNodePane(){
   };
   $('#nfText').oninput=()=>{ n.text=$('#nfText').value; save(); scheduleRender(); };
   $('#nfSub').oninput=()=>{ n.sub=$('#nfSub').value; save(); scheduleRender(); };
+  $('#nfFn').oninput=()=>{ n.fn=$('#nfFn').value; save(); scheduleRender(); };
   $('#nfNote').oninput=()=>{ n.note=$('#nfNote').value; save(); };
   $('#nfText').onblur=()=>{ snapshot(); renderNodePane(); renderOutline(); };
   $('#nfSub').onblur=()=>{ snapshot(); renderNodePane(); renderOutline(); };
+  $('#nfFn').onblur=()=>{ snapshot(); renderNodePane(); };
   $('#nfNote').onblur=()=>{ snapshot(); };
 
   box.querySelectorAll('[data-c]').forEach(el=>{
