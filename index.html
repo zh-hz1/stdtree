@@ -781,6 +781,13 @@ const HAIR='#E4E8ED', PAPER='#FFFFFF';
 const PAD=46;
 const NODE_MINW=56, NODE_PADX=14, NODE_H=34;
 const H_GAP=54, V_GAP=14;
+
+// 备注栏（节点右侧的笔记/记录区）参数
+const NOTE_FS=8.2;      // 备注字号基准
+const NOTE_MAXW=104;    // 备注单行最大宽度
+const NOTE_PAD=9;       // 备注内边距
+const NOTE_GAP=6;       // 方框与备注栏的间距
+const NPAD_Y=7;         // 备注上下内边距
 const PALETTE=['#B3382C','#2563A8','#157A5C','#A8620A','#6B4EA8',
                '#0E7490','#9A3412','#4D7C0F','#334155'];
 
@@ -798,7 +805,11 @@ let LAY=null, SVG=null;
 let VIEW={k:1,tx:0,ty:0};
 let ST={
   sel:null, q:'', fs:1, present:false, shadow:true,
-  editing:null, dragging:null, showGrid:true
+  editing:null, dragging:null, showGrid:true,
+  /* 备注栏开关：节点右侧的笔记/记录补充区 */
+  showNote:true,
+  /* 图注开关：角标与图底文字分开控制 */
+  showFn:true, showFoot:true
 };
 let UNDO={stack:[],idx:-1};
 const UNDO_MAX=50;
@@ -906,9 +917,36 @@ function nodeSize(n,f){
   t.forEach(x=>{ w=Math.max(w,measure(x,fs,false)); });
   s.forEach(x=>{ w=Math.max(w,measure(x,ss,false)); });
   w=Math.max(NODE_MINW*f, w+padX*2);
-  const h=Math.max(NODE_H*f, t.length*lh+s.length*sh+padY*2-2*f);
-  return {w:Math.round(w),h:Math.round(h),t,s,fs,ss,lh,sh,padX,padY};
+  let h=Math.max(NODE_H*f, t.length*lh+s.length*sh+padY*2-2*f);
+
+  // ── 备注栏（节点右侧）──
+  // 当 n.note 有内容且开关打开时，在节点方框右边接一条浅色备注区。
+  // 备注不参与节点正文宽度，而是「贴着方框右侧」独立一块，
+  // 所以这里返回 noteW / noteLines 供布局层把节点占位加宽。
+  const noteOn = (ST.showNote !== false) && n.note && String(n.note).trim();
+  let noteLines=[], noteW=0, noteH=0, noteFs=0, noteLh=0;
+  if (noteOn){
+    noteFs = NOTE_FS*f;
+    noteLh = noteFs*1.52;
+    const nmaxW = NOTE_MAXW*f;
+    noteLines = wrapText(String(n.note).trim(), nmaxW, noteFs, false);
+    let nw=0;
+    noteLines.forEach(x=>{ nw=Math.max(nw, measure(x, noteFs, false)); });
+    noteW = Math.min(nmaxW, nw) + NOTE_PAD*f*2;
+    noteH = Math.max(h, noteLines.length*noteLh + NPAD_Y*f*2);
+  }
+  const totalW = Math.round(w + (noteOn ? NOTE_GAP*f + noteW : 0));
+  const totalH = Math.round(noteOn ? Math.max(h,noteH) : h);
+  return {w:Math.round(w),h:Math.round(h),t,s,fs,ss,lh,sh,padX,padY,
+          noteOn:!!noteOn, noteLines, noteW:Math.round(noteW),
+          noteH:Math.round(noteH), noteFs, noteLh,
+          totalW, totalH};
 }
+
+
+/* 布局占位：含备注栏的整体宽高 */
+function S_W(s){ return s.totalW || s.w; }
+function S_H(s){ return s.totalH || s.h; }
 
 function computeLayout(){
   // 排版密度：D.theme.pack 决定整体缩放系数 f。
@@ -925,12 +963,12 @@ function computeLayout(){
 
   const ext=n=>{
     if (EXT.has(n.id)) return EXT.get(n.id);
-    const s=SZ.get(n.id); let r=s.h;
+    const s=SZ.get(n.id); let r=S_H(s);
     const ks=kids(n);
     if (ks.length){
       let t=0;
       ks.forEach((c,i)=>{ t+=(i?V_GAP*f:0)+ext(c); });
-      r=Math.max(s.h,t);
+      r=Math.max(S_H(s),t);
     }
     EXT.set(n.id,r); return r;
   };
@@ -951,7 +989,7 @@ function computeLayout(){
   const items=[];
   const push=(n,x,y,dir)=>{
     const s=SZ.get(n.id);
-    items.push({n,x,y,w:s.w,h:s.h,dir,size:s,depth:DEP.get(n.id)||0});
+    items.push({n,x,y,w:s.w,h:s.h,dir,size:s,depth:DEP.get(n.id)||0,tw:s.totalW||s.w,th:s.totalH||s.h});
   };
 
   if (mode==='right'||mode==='down'){
@@ -964,14 +1002,14 @@ function computeLayout(){
       for (const [id,d] of DEP){
         const s=SZ.get(id);
         levels[d]=levels[d]||{w:0};
-        levels[d].w=Math.max(levels[d].w,s.w);
+        levels[d].w=Math.max(levels[d].w,S_W(s));
       }
       const POS=[0];
       for (let d=1; d<levels.length; d++)
         POS[d]=POS[d-1]+(levels[d-1]||{w:0}).w+H_GAP*f;
       for (const [id,d] of DEP){
         const n=IDX.get(id), s=SZ.get(id);
-        push(n, POS[d], CROSS.get(id)-s.h/2, 'r');
+        push(n, POS[d], CROSS.get(id)-S_H(s)/2, 'r');
       }
     } else {
       /* ── 组织架构：自下而上按横向跨度排布 ── */
@@ -980,11 +1018,11 @@ function computeLayout(){
         if (WEXT.has(n.id)) return WEXT.get(n.id);
         const s=SZ.get(n.id);
         const ks=kids(n);
-        let r=s.w;
+        let r=S_W(s);
         if (ks.length){
           let t=0;
           ks.forEach((c,i)=>{ t+=(i?H_GAP*0.55*f:0)+wext(c); });
-          r=Math.max(s.w,t);
+          r=Math.max(S_W(s),t);
         }
         WEXT.set(n.id,r); return r;
       };
@@ -1010,14 +1048,14 @@ function computeLayout(){
       for (const [id,d] of DEP){
         const s=SZ.get(id);
         levels[d]=levels[d]||{h:0};
-        levels[d].h=Math.max(levels[d].h,s.h);
+        levels[d].h=Math.max(levels[d].h,S_H(s));
       }
       const POS=[0];
       for (let d=1; d<levels.length; d++)
         POS[d]=POS[d-1]+(levels[d-1]||{h:0}).h+V_GAP*2.6*f;
       for (const [id,d] of DEP){
         const n=IDX.get(id), s=SZ.get(id);
-        push(n, CX.get(id)-s.w/2, POS[d], 'd');
+        push(n, CX.get(id)-S_W(s)/2, POS[d], 'd');
       }
     }
   } else {
@@ -1072,8 +1110,8 @@ function computeLayout(){
     for (const [id,d] of DEP){
       if (d===0) continue;
       const s=SZ.get(id);
-      if (SIDE.get(id)==='l') Wl[d]=Math.max(Wl[d]||0,s.w);
-      else Wr[d]=Math.max(Wr[d]||0,s.w);
+      if (SIDE.get(id)==='l') Wl[d]=Math.max(Wl[d]||0,S_W(s));
+      else Wr[d]=Math.max(Wr[d]||0,S_W(s));
     }
     const maxD=Math.max(0,...DEP.values());
     // Xr[d] = 该层节点左边缘；Xl[d] = 该层节点右边缘
@@ -1086,8 +1124,8 @@ function computeLayout(){
     for (const [id,d] of DEP){
       const n=IDX.get(id), s=SZ.get(id);
       if (d===0){ push(n,-rootS.w/2,-rootS.h/2,'c'); continue; }
-      if (SIDE.get(id)==='l') push(n, Xl[d], CROSS.get(id)-s.h/2, 'l');
-      else push(n, Xr[d], CROSS.get(id)-s.h/2, 'r');
+      if (SIDE.get(id)==='l') push(n, Xl[d], CROSS.get(id)-S_H(s)/2, 'l');
+      else push(n, Xr[d], CROSS.get(id)-S_H(s)/2, 'r');
     }
   }
 
@@ -1346,10 +1384,32 @@ function buildSVG(){
       });
     }
 
-    // 备注角标
-    if (n.note && n.note.trim()){
-      add('circle',{cx:it.x+it.w-6,cy:it.y+6,r:4.2,fill:'#FFF6E5',
-        stroke:'#E8C77A','stroke-width':1},g);
+    // ── 备注栏：紧贴方框右侧的浅色记录区 ──
+    // 备注当作「笔记/记录补充」，以易读正文（非小灰点）的画法呈现，
+    // 与节点主体用同一条引导线衔接。
+    if (s.noteOn){
+      // 用节点自身字号推出密度系数（渲染循环里没有全局 f）
+      const pf = (s.fs || 13) / 13;
+      const nx = it.x + it.w + NOTE_GAP*pf;
+      const ny = it.y + (it.h - s.noteH)/2;
+      const nw = s.noteW, nh = s.noteH;
+      // 引导短线
+      add('line',{x1:it.x+it.w, y1:it.y+it.h/2, x2:nx, y2:it.y+it.h/2,
+        stroke:'#D9DFE8','stroke-width':1.1},g);
+      // 备注底板
+      add('rect',{x:nx,y:ny,width:nw,height:nh,rx:5,
+        fill:'#FBFCFE',stroke:'#DFE6EF','stroke-width':1},g);
+      // 左侧细色条，暗示「这是补充记录」
+      add('rect',{x:nx,y:ny+4,width:2.5,height:Math.max(6,nh-8),rx:1.2,
+        fill:'#C8D3E0'},g);
+      // 备注文字
+      let nty = ny + NPAD_Y*pf + s.noteFs*0.9;
+      s.noteLines.forEach((ln)=>{
+        const t=add('text',{x:nx+NOTE_PAD*pf, y:nty,
+          'font-size':s.noteFs, fill:INK2},g);
+        t.textContent=ln;
+        nty += s.noteLh;
+      });
     }
 
     // 折叠指示
