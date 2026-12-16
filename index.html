@@ -33,6 +33,17 @@ body.present header,body.present .vtabs,body.present aside{display:none}
 body.present main{height:100vh}
 body.present #world svg{box-shadow:none}
 
+/* 导出/测量模式：只保留画布，铺满整个视口。
+   离线渲染工具用它来测真实可用空间，避免把侧栏宽度算进去导致
+   字号被低估（实测未加时 stage 只有 1264px 宽，加了变 1600px）。 */
+body.export-measure header,
+body.export-measure .vtabs,
+body.export-measure aside,
+body.export-measure #home,
+body.export-measure .zoombar{display:none !important}
+body.export-measure main{height:100vh !important}
+body.export-measure #stage{width:100vw !important}
+
 /* ═══ 顶栏 ═══ */
 header{
   height:52px; background:#fff; border-bottom:1px solid var(--hair);
@@ -365,12 +376,18 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
   overflow-y:auto;-webkit-overflow-scrolling:touch;
 }
 #home.on{display:block}
-body.home-mode header,body.home-mode .vtabs,body.home-mode main{display:none}
+/* 注意：落地页的 hero 本身也是 <header class="hm-hero"> 标签，
+   所以这里必须精确限定为 .nav 所在的顶层 header，不能用裸 header 选择器，
+   否则会把落地页自己的 hero 一起隐藏（实测导致整个首屏塌陷）。 */
+body.home-mode > header,body.home-mode .vtabs,body.home-mode main{display:none}
 .hm-shell{max-width:1180px;margin:0 auto;padding:0 28px 76px}
 
 .hm-hero{
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);
-  gap:64px;align-items:center;padding:74px 0 66px;
+  gap:64px;align-items:start;padding:64px 0 56px;
+  /* 关键：显式最小高度，避免 grid 在无高度约束时把两栏压扁，
+     导致内容溢出到 padding 区（视觉上就是首屏元素重叠、错位）。 */
+  min-height:480px;
 }
 .hm-eyebrow{
   display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;
