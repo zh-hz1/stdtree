@@ -111,7 +111,11 @@ header{
 .vtabAdd:hover{border-color:var(--ink2);color:var(--ink);background:#fff}
 
 /* ═══ 主区 ═══ */
-main{display:flex;height:calc(100vh - 52px - 34px);position:relative}
+/* main 必须裁掉溢出：
+   窄屏下 aside 用 absolute + translateX(100%) 移出视口，
+   若不裁切会把 scrollWidth 撑成「视口 + 侧栏宽」，
+   产生整页横向滚动条（实测 768px 视口 scrollWidth 达 1058）。 */
+main{display:flex;height:calc(100vh - 52px - 34px);position:relative;overflow:hidden}
 #stage{
   flex:1 1 auto;position:relative;overflow:hidden;background:var(--paper);
   cursor:grab;
@@ -253,6 +257,14 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
 
 /* 导出网格 */
 .exp{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+
+/* 导出清晰度行 */
+.qrow{display:flex;align-items:center;gap:9px;margin:10px 0 2px;flex-wrap:wrap}
+.qlbl{font-size:11.5px;color:var(--muted);flex:0 0 auto}
+.qseg{flex:0 0 auto}
+.qseg .segb{min-width:34px;font-size:11px}
+.qhint{font-size:10.5px;color:var(--faint);font-family:var(--mono);flex:1 1 auto;
+  text-align:right;min-width:120px}
 .exp button{
   height:56px;border:1px solid var(--hair);border-radius:7px;background:#fff;cursor:pointer;
   font-family:inherit;font-size:11.5px;color:var(--ink2);display:flex;flex-direction:column;
@@ -353,6 +365,29 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
   align-items:center;justify-content:center;padding:24px;pointer-events:auto;
 }
 #help.on{display:flex}
+
+/* 首次访问提示：右下角小卡片，不遮画布。
+   原先首次访问直接弹全屏帮助遮罩，把首页整个盖住，
+   新用户第一眼看到的是说明而不是图，看起来像"页面坏了"。 */
+#welcome{
+  position:fixed;right:20px;bottom:20px;z-index:60;width:310px;
+  background:#fff;border:1px solid var(--hair);border-radius:12px;
+  box-shadow:var(--sh3);padding:16px 18px 14px;display:none;
+}
+#welcome.on{display:block}
+#welcome h4{font-size:13px;margin:0 0 7px;font-weight:700;color:var(--ink)}
+#welcome p{font-size:11.5px;line-height:1.8;color:var(--ink2);margin:0 0 10px}
+#welcome .wrow{display:flex;align-items:center;gap:6px;font-size:11.5px;
+  color:var(--ink2);padding:2px 0}
+#welcome .wrow b{color:var(--blue);font-weight:700}
+#welcome .wf{display:flex;gap:8px;margin-top:12px}
+#welcome .wf button{flex:1;height:30px;border-radius:7px;font-size:12px;
+  font-family:inherit;cursor:pointer;border:1px solid var(--hair);
+  background:#fff;color:var(--ink2)}
+#welcome .wf button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+#welcome .xw{position:absolute;right:9px;top:8px;width:20px;height:20px;
+  border:0;background:transparent;color:var(--faint);cursor:pointer;
+  font-size:15px;line-height:1;padding:0}
 .hbox{
   background:#fff;border-radius:13px;box-shadow:var(--sh3);max-width:720px;width:100%;
   max-height:86vh;overflow-y:auto;padding:24px 28px;
@@ -416,6 +451,30 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
   .modal{padding:0}
   .mbox{border-radius:0;max-height:100vh;height:100%;max-width:100%}
   .hrow .kk{flex:0 0 78px;font-size:10px}
+}
+
+/* 超窄屏（≤430px，常见手机竖屏）：
+   实测 390px 宽时顶栏内容右边距只剩 1px，等于顶到屏幕边。
+   这里把次要按钮收进折叠菜单，保证不溢出、可点。 */
+@media (max-width: 430px){
+  header{padding:0 7px;gap:5px}
+  .mark{width:19px;height:19px}
+  .brand h1{font-size:12px}
+  .spacer{flex:0 0 2px}
+  /* 次要按钮：撤销/重做/展示/帮助 */
+  #btnUndo,#btnRedo,#btnPresent,#btnHelp{display:none}
+  /* 加子项与导出保留，压缩到图标 */
+  #btnAddChild,#btnExport{padding:0 6px;min-width:30px;justify-content:center}
+  #btnExport svg{display:none}
+  .tb svg{width:15px;height:15px}
+  /* 缩略工具栏不应换行 */
+  .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tools::-webkit-scrollbar{display:none}
+  /* 欢迎卡片改为贴底全宽，避免与侧栏、画布打架 */
+  #welcome{left:10px;right:10px;bottom:10px;width:auto;padding:14px 16px 12px}
+  #welcome h4{font-size:12.5px}
+  #welcome p{font-size:11px;margin:0 0 8px}
+  #welcome .wrow{font-size:11px}
 }
 </style>
 </head>
@@ -608,6 +667,20 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
   </div>
 </div>
 
+<div id="welcome">
+  <button class="xw" id="wClose" title="关闭">×</button>
+  <h4>开始用</h4>
+  <p>这张图可以直接编辑。图上的内容都会自动保存。</p>
+  <div class="wrow"><b>双击</b>方框改字</div>
+  <div class="wrow"><b>右键</b>更多操作（加子项、改色、删除）</div>
+  <div class="wrow"><b>Tab</b>给选中节点加子节点</div>
+  <div class="wrow"><b>拖动</b>方框可以换父级</div>
+  <div class="wf">
+    <button id="wHelp">完整快捷键</button>
+    <button class="pri" id="wOk">知道了</button>
+  </div>
+</div>
+
 <div id="drop">
   <div class="box">
     <p>松开以导入工程文件</p>
@@ -760,7 +833,11 @@ function nodeSize(n,f){
 }
 
 function computeLayout(){
-  const f=ST.fs||1;
+  // 排版密度：D.theme.pack 决定整体缩放系数 f。
+  // 节点尺寸、间距、字号都按 f 等比缩放，所以调密度就是调 f。
+  const PACK_F = {compact:0.86, normal:1, loose:1.14};
+  const pk = (D.theme && D.theme.pack) || 'normal';
+  const f = (ST.fs||1) * (PACK_F[pk] || 1);
   const mode=D.layout||'mind';
   const SZ=new Map(), EXT=new Map(), DEP=new Map(), CROSS=new Map();
   const IDX=new Map();
@@ -1356,13 +1433,16 @@ function fitView(){
   let k;
   if (kFit>=kMin){
     k=kFit;
-    VIEW.tx=(sw-w*k)/2;
+  } else {
+    // 整幅显示会低于可读下限：退化为「按宽度铺满」，
+    // 宁可字号偏小也要保证内容不出视口（否则窄屏上横向滚动无法概览）。
+    k=Math.min(1.4, Math.max(.06,(sw-pad*2)/w));
+  }
+  VIEW.tx=(sw-w*k)/2;
+  if (kFit>=kMin){
     VIEW.ty=(sh-h*k)/2;
   } else {
-    // 铺满宽度，但保证不低于可读下限
-    k=Math.max(kMin,Math.min((sw-pad*2)/w,1.4));
-    VIEW.tx=(sw-w*k)/2;
-    // 让中心节点垂直居中
+    // 高度方向放不下时，让根节点大致垂直居中，可纵向拖动查看
     const root=LAY&&LAY.byId.get(D.root.id);
     const cy=root?root.y+root.h/2:h/2;
     VIEW.ty=Math.max(16, sh/2-cy*k);
@@ -2093,6 +2173,10 @@ function renderOutline(){
 /* ═══════════════════════════════════════════════════════════════════
    侧栏：样式
    ═══════════════════════════════════════════════════════════════════ */
+/* 导出清晰度倍率（导出面板里可选 1~4 倍）。声明放在文件顶部，
+   避免在函数里赋值时触发 let 的暂时性死区（TDZ）报错。 */
+let EXPORT_Q = 2;
+
 function renderThemePane(){
   const box=$('#pane-theme');
   const t=D.theme||{shape:'round',edge:'curve',lineW:1.8};
@@ -2101,6 +2185,31 @@ function renderThemePane(){
     <button class="btn ${D.layout==='mind'?'pri':''}" data-ly="mind">思维导图</button>
     <button class="btn ${D.layout==='right'?'pri':''}" data-ly="right">向右树</button>
     <button class="btn ${D.layout==='down'?'pri':''}" data-ly="down">组织图</button>
+  </div>
+
+  <h4 class="sec">排版密度 <span class="r" id="densityHint"></span></h4>
+  <div class="callout" style="margin-top:0">
+    同一份内容，密度不同画出的图高宽比差别很大。图太长就调紧凑，
+    看不清就调宽松。
+  </div>
+  <div class="btnrow">
+    <button class="btn ${(t.pack||'normal')==='compact'?'pri':''}" data-pk="compact"
+      title="字号小、间距紧，适合内容多的大图">紧凑</button>
+    <button class="btn ${(t.pack||'normal')==='normal'?'pri':''}" data-pk="normal"
+      title="默认">标准</button>
+    <button class="btn ${(t.pack||'normal')==='loose'?'pri':''}" data-pk="loose"
+      title="字号大、间距宽，适合节点少要讲清楚的图">宽松</button>
+  </div>
+
+  <h4 class="sec">画布比例</h4>
+  <div class="callout" style="margin-top:0">
+    导出 PNG 时按所选比例补白，方便直接贴进文档或投屏。
+  </div>
+  <div class="btnrow">
+    <button class="btn ${(t.ratio||'auto')==='auto'?'pri':''}" data-rt="auto">跟随内容</button>
+    <button class="btn ${(t.ratio||'auto')==='16:9'?'pri':''}" data-rt="16:9">16:9</button>
+    <button class="btn ${(t.ratio||'auto')==='4:3'?'pri':''}" data-rt="4:3">4:3</button>
+    <button class="btn ${(t.ratio||'auto')==='a4l'?'pri':''}" data-rt="a4l">A4 横向</button>
   </div>
 
   <h4 class="sec">节点形状</h4>
@@ -2156,6 +2265,18 @@ function renderThemePane(){
       renderThemePane();
     };
   });
+  box.querySelectorAll('[data-pk]').forEach(el=>{
+    el.onclick=()=>{
+      commitChange(()=>{ D.theme.pack=el.dataset.pk; });
+      renderThemePane(); renderAll(); fitView();
+    };
+  });
+  box.querySelectorAll('[data-rt]').forEach(el=>{
+    el.onclick=()=>{
+      commitChange(()=>{ D.theme.ratio=el.dataset.rt; });
+      renderThemePane(); renderAll(); fitView();
+    };
+  });
   $('#lwRange').oninput=()=>{
     D.theme.lineW=+$('#lwRange').value;
     save(); scheduleRender();
@@ -2180,10 +2301,20 @@ function renderFilePane(){
     <div class="kv"><div class="k">所有图</div><div class="v">${DOCS.length} 张</div></div>
 
     <h4 class="sec">导出</h4>
+    <div class="qrow">
+      <span class="qlbl">图片清晰度</span>
+      <div class="seg qseg" id="qSeg">
+        <button class="segb" data-q="1" title="屏幕预览用，文件最小">1×</button>
+        <button class="segb on" data-q="2" title="常规贴文档">2×</button>
+        <button class="segb" data-q="3" title="打印/投屏">3×</button>
+        <button class="segb" data-q="4" title="高清存档">4×</button>
+      </div>
+      <span class="qhint" id="qHint"></span>
+    </div>
     <div class="exp">
       <button class="pri" id="expPng">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-        PNG<span class="q">3 倍高清</span>
+        PNG<span class="q" id="pngQ">2 倍</span>
       </button>
       <button id="expSvg">
         <svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg>
@@ -2222,6 +2353,38 @@ function renderFilePane(){
       所有改动自动存在这台电脑的浏览器里。<br>
       换电脑、换浏览器、清理缓存都会丢失，重要内容请导出工程文件备份。
     </div>`;
+
+  // 图片清晰度选择：记录倍率，并实时提示估算像素尺寸
+  // 面板打开时按当前倍率刷新显示（EXPORT_Q 定义在文件顶部）
+  function refreshQ(){
+    const seg = $('#qSeg');
+    if (!seg) return;
+    seg.querySelectorAll('.segb').forEach(b=>{
+      b.classList.toggle('on', +b.dataset.q === EXPORT_Q);
+    });
+    const lbl = $('#pngQ');
+    if (lbl) lbl.textContent = EXPORT_Q + ' 倍';
+    const hint = $('#qHint');
+    if (hint){
+      try{
+        const s = buildSVG();
+        const w = +s.getAttribute('width'), h = +s.getAttribute('height');
+        const mw = Math.round(w*EXPORT_Q), mh = Math.round(h*EXPORT_Q);
+        // 估算文件大小：PNG 压缩比经验值约 0.12 byte/px（含留白与色块）
+        const est = (mw*mh*0.12/1048576);
+        hint.textContent = mw+'×'+mh+' px　约 '+(est<1?est.toFixed(2):est.toFixed(1))+' MB';
+      }catch(e){ hint.textContent=''; }
+    }
+  }
+  if ($('#qSeg')){
+    $('#qSeg').onclick = (ev)=>{
+      const b = ev.target.closest('.segb');
+      if (!b) return;
+      EXPORT_Q = +b.dataset.q || 2;
+      refreshQ();
+    };
+  }
+  refreshQ();
 
   $('#expPng').onclick=exportPNG;
   $('#expSvg').onclick=exportSVG;
@@ -2270,20 +2433,35 @@ function exportSVG(){
   download(new Blob([svgString()],{type:'image/svg+xml;charset=utf-8'}),`${safeName()}-${stamp()}.svg`);
   toast('SVG 已导出');
 }
-function exportPNG(){
-  const scale=3;
+function exportPNG(scaleArg){
+  // 倍率优先取导出面板里选择的清晰度；调用方显式传入时以传入值为准
+  const scale = (typeof scaleArg === 'number' && scaleArg > 0)
+    ? scaleArg
+    : (EXPORT_Q || 2);
   const svg=buildSVG();
   const w=+svg.getAttribute('width'), h=+svg.getAttribute('height');
+
+  // 画布比例：跟随内容 / 16:9 / 4:3 / A4 横向。
+  // 按比例补白，导出图直接能贴文档或投屏，不用再手动裁。
+  const RATIOS={'16:9':16/9,'4:3':4/3,'a4l':297/210};
+  const rt=(D.theme&&D.theme.ratio)||'auto';
+  const ratio=RATIOS[rt];
+  let cw=w, ch=h, ox=0, oy=0;
+  if(ratio){
+    if(w/h>ratio){ ch=w/ratio; oy=(ch-h)/2; }   // 内容更宽 → 补上下
+    else { cw=h*ratio; ox=(cw-w)/2; }           // 内容更高 → 补左右
+  }
   const str='<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(svg);
   const url=URL.createObjectURL(new Blob([str],{type:'image/svg+xml;charset=utf-8'}));
   const img=new Image();
   img.onload=()=>{
     const c=document.createElement('canvas');
-    c.width=Math.round(w*scale); c.height=Math.round(h*scale);
+    c.width=Math.round(cw*scale); c.height=Math.round(ch*scale);
     const ctx=c.getContext('2d');
     ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
     ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
-    ctx.drawImage(img,0,0,c.width,c.height);
+    ctx.drawImage(img,Math.round(ox*scale),Math.round(oy*scale),
+                  Math.round(w*scale),Math.round(h*scale));
     URL.revokeObjectURL(url);
     c.toBlob(b=>{
       download(b,`${safeName()}-${stamp()}.png`);
@@ -2763,7 +2941,19 @@ function bindUI(){
   switchPane('node');
   if (!localStorage.getItem(SAVE_KEY+'-seen')){
     try{ localStorage.setItem(SAVE_KEY+'-seen','1'); }catch(e){}
-    setTimeout(()=>$('#help').classList.add('on'),420);
+    // 首次访问不再用全屏帮助遮罩盖住画布——那样第一眼看到的是说明而不是图，
+    // 看起来像页面坏了。改成右下角小卡片，画布始终可见。
+    setTimeout(()=>{ const w=$('#welcome'); if(w) w.classList.add('on'); },700);
+  }
+
+  // 欢迎卡片交互
+  const wEl=$('#welcome');
+  if (wEl){
+    const hideW=()=>wEl.classList.remove('on');
+    const ok=$('#wOk'), hb=$('#wHelp'), xw=$('#wClose');
+    if (ok) ok.onclick=hideW;
+    if (xw) xw.onclick=hideW;
+    if (hb) hb.onclick=()=>{ hideW(); $('#help').classList.add('on'); };
   }
 })();
 
