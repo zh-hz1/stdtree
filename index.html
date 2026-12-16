@@ -339,6 +339,62 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
   border-radius:6px;background:#fff;color:var(--ink2);cursor:pointer;
   font-size:11.5px;font-family:var(--mono)}
 .fnchip.on{background:#EEF3FA;border-color:#2563A8;color:#2563A8;font-weight:700}
+
+/* ═══ 起始页 ═══ */
+#home{
+  position:fixed;inset:0;z-index:40;background:var(--paper);
+  display:none;overflow-y:auto;
+}
+#home.on{display:block}
+body.home-mode header,body.home-mode .vtabs,body.home-mode main{display:none}
+.hm-wrap{max-width:940px;margin:0 auto;padding:56px 32px 72px}
+.hm-head h2{font-size:30px;margin:0 0 8px;font-weight:700;letter-spacing:.5px;
+  color:var(--ink)}
+.hm-head p{font-size:14px;color:var(--muted);margin:0 0 34px}
+.hm-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hm-big{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+  padding:20px 22px;border:1px solid var(--hair);border-radius:12px;
+  background:#fff;cursor:pointer;text-align:left;font-family:inherit;
+  transition:.15s;box-shadow:var(--sh1);
+}
+.hm-big:hover{border-color:#C3D3E4;box-shadow:var(--sh2);transform:translateY(-1px)}
+.hm-big.pri{background:var(--ink);border-color:var(--ink)}
+.hm-big.pri b,.hm-big.pri span{color:#fff}
+.hm-big.pri svg{stroke:#fff}
+.hm-big svg{width:22px;height:22px;stroke:var(--blue);fill:none;stroke-width:1.7;
+  stroke-linecap:round;margin-bottom:6px}
+.hm-big b{font-size:14px;color:var(--ink);font-weight:700}
+.hm-big span{font-size:11.5px;color:var(--faint)}
+.hm-sec{margin-top:40px}
+.hm-sec h3{font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px;
+  padding-bottom:8px;border-bottom:1px solid var(--hair)}
+.hm-recent{display:flex;flex-wrap:wrap;gap:8px}
+.hm-doc{
+  display:flex;flex-direction:column;gap:2px;padding:10px 14px;min-width:170px;
+  border:1px solid var(--hair);border-radius:9px;background:#fff;
+  cursor:pointer;font-family:inherit;text-align:left;
+}
+.hm-doc:hover{border-color:#C3D3E4;background:#FBFCFE}
+.hm-doc-nm{font-size:12.5px;color:var(--ink);font-weight:600;
+  max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-doc-meta{font-size:10.5px;color:var(--faint)}
+.hm-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hm-feat{
+  padding:13px 15px;border:1px solid var(--hair2);border-radius:9px;background:#fff;
+  display:flex;flex-direction:column;gap:3px;
+}
+.hm-feat b{font-size:12.5px;color:var(--ink);font-weight:700}
+.hm-feat span{font-size:11px;color:var(--muted);line-height:1.6}
+.hm-foot{margin-top:44px;font-size:11px;color:var(--faint);
+  padding-top:16px;border-top:1px solid var(--hair2)}
+
+@media (max-width:760px){
+  .hm-wrap{padding:34px 18px 56px}
+  .hm-head h2{font-size:23px}
+  .hm-actions{grid-template-columns:1fr}
+  .hm-feats{grid-template-columns:1fr 1fr}
+}
 .exp button{
   height:56px;border:1px solid var(--hair);border-radius:7px;background:#fff;cursor:pointer;
   font-family:inherit;font-size:11.5px;color:var(--ink2);display:flex;flex-direction:column;
@@ -617,6 +673,60 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
 </header>
 
 <div class="vtabs" id="vtabs"></div>
+
+<!-- 起始页：首次进入显示导航，不直接显示预设树图 -->
+<div id="home">
+  <div class="hm-wrap">
+    <div class="hm-head">
+      <h2>树图</h2>
+      <p>把标准、笔记、流程整理成一张能讲清楚的图</p>
+    </div>
+
+    <div class="hm-actions">
+      <button class="hm-big pri" id="hmBlank">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        <b>新建空白画板</b>
+        <span>从一张白纸开始</span>
+      </button>
+      <button class="hm-big" id="hmDemo">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="5" rx="1.4"/>
+          <rect x="14" y="3" width="7" height="5" rx="1.4"/>
+          <rect x="14" y="10" width="7" height="5" rx="1.4"/>
+          <rect x="14" y="17" width="7" height="4" rx="1.4"/>
+          <path d="M10 5.5h4M10 5.5v7M10 12.5h4M10 12.5v6.5M10 19h4"/></svg>
+        <b>载入示例</b>
+        <span>看一个完整例子</span>
+      </button>
+      <button class="hm-big" id="hmImport">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/>
+          <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <b>导入工程文件</b>
+        <span>.json，可继续编辑</span>
+      </button>
+    </div>
+
+    <div class="hm-sec" id="hmRecentBox">
+      <h3>最近打开</h3>
+      <div class="hm-recent" id="hmRecent"></div>
+    </div>
+
+    <div class="hm-sec">
+      <h3>能做什么</h3>
+      <div class="hm-feats">
+        <div class="hm-feat"><b>三种布局</b><span>思维导图 / 向右树 / 组织图</span></div>
+        <div class="hm-feat"><b>内容比例列宽</b><span>方框按文字量自动分配宽度</span></div>
+        <div class="hm-feat"><b>备注资料卡</b><span>节点右侧挂笔记，侧栏可编辑</span></div>
+        <div class="hm-feat"><b>图注系统</b><span>角标 + 图底自动排版，可开关</span></div>
+        <div class="hm-feat"><b>大纲多选</b><span>Ctrl/Shift 批量删除、改色、移动</span></div>
+        <div class="hm-feat"><b>多格式导出</b><span>PNG / SVG / PDF / 单文件网页</span></div>
+      </div>
+    </div>
+
+    <div class="hm-foot">
+      所有内容只存在这台电脑的浏览器里，重要内容请导出工程文件备份。
+    </div>
+  </div>
+</div>
 
 <main>
   <div id="stage">
@@ -919,6 +1029,11 @@ function nodeSize(n,f){
   w=Math.max(NODE_MINW*f, w+padX*2);
   let h=Math.max(NODE_H*f, t.length*lh+s.length*sh+padY*2-2*f);
 
+  // 手动尺寸（像 Excel 单元格那样拖拽改过的大小）
+  // node.w / node.h 存的是画布坐标下的像素值，0 或缺省表示自动
+  if (n.w && n.w > 0) w = Math.max(NODE_MINW*f, n.w);
+  if (n.h && n.h > 0) h = Math.max(NODE_H*f, n.h);
+
   // ── 备注栏（节点右侧）──
   // 当 n.note 有内容且开关打开时，在节点方框右边接一条浅色备注区。
   // 备注不参与节点正文宽度，而是「贴着方框右侧」独立一块，
@@ -1130,10 +1245,12 @@ function computeLayout(){
   }
 
   // 归一化
+  // 注意：边界必须用「含备注栏」的占位（tw/th），
+  // 否则备注栏会伸到画布外被裁掉（实测右侧贴边 5px 处仍有墨迹）。
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   items.forEach(it=>{
     x0=Math.min(x0,it.x); y0=Math.min(y0,it.y);
-    x1=Math.max(x1,it.x+it.w); y1=Math.max(y1,it.y+it.h);
+    x1=Math.max(x1,it.x+(it.tw||it.w)); y1=Math.max(y1,it.y+(it.th||it.h));
   });
   if (!items.length){ x0=y0=0; x1=100; y1=50; }
   const dx=-x0+PAD, dy=-y0+PAD;
@@ -1418,7 +1535,12 @@ function buildSVG(){
       add('circle',{cx:bx,cy:by,r:8,fill:'#fff',stroke:col,'stroke-width':1.6},g);
       const t=add('text',{x:bx,y:by+3.6,'font-size':10,'font-weight':700,
         fill:col,'text-anchor':'middle'},g);
-      t.textContent=(n.children||[]).length;
+        t.textContent=(n.children||[]).length;
+    }
+
+    // 尺寸手柄：选中节点时在右下角显示，可拖动改大小（像 Excel）
+    if (ST.sel===n.id && !ST.present && typeof drawResizeHandle==='function'){
+      drawResizeHandle(g,it);
     }
 
     // 图注序号角标（右上角上标）
@@ -3269,6 +3391,245 @@ function shortText(t){
 }
 
 /* ═══════════════════════════════════════════════════════════════════
+   起始页（Home）
+
+   用户明确指出：首次进入不应该直接显示某个预设树图，
+   应该是「介绍页/导航」或「空白画板」。
+   所以在没有任何已保存内容时，展示起始页；用户选择后才进入编辑器。
+   ═══════════════════════════════════════════════════════════════════ */
+
+let HOME_ON = true;
+
+function showHome(){
+  const el = document.getElementById('home');
+  if (!el) return;
+  HOME_ON = true;
+  el.classList.add('on');
+  // 隐藏编辑界面，避免起始页后面露出一半画布
+  document.body.classList.add('home-mode');
+  renderHomeRecent();
+}
+
+function hideHome(){
+  const el = document.getElementById('home');
+  if (!el) return;
+  HOME_ON = false;
+  el.classList.remove('on');
+  document.body.classList.remove('home-mode');
+}
+
+/* 会不会有已保存内容 → 决定是否直接进编辑器 */
+function hasSavedDocs(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    return Array.isArray(s.docs) && s.docs.length > 0;
+  }catch(e){ return false; }
+}
+
+/* 起始页的「最近打开」列表 */
+function renderHomeRecent(){
+  const box = document.getElementById('hmRecent');
+  if (!box) return;
+  if (!Array.isArray(DOCS) || !DOCS.length){
+    box.innerHTML = '';
+    return;
+  }
+  let h = '';
+  DOCS.forEach((doc, i)=>{
+    const nm = doc.name || ('未命名 ' + (i+1));
+    const dn = countNodes(doc.data && doc.data.root);
+    h += `<button class="hm-doc" data-open="${i}">
+      <span class="hm-doc-nm">${esc(nm)}</span>
+      <span class="hm-doc-meta">${dn} 节点</span>
+    </button>`;
+  });
+  box.innerHTML = h;
+  box.querySelectorAll('[data-open]').forEach(b=>{
+    b.onclick = ()=>{
+      CUR = +b.dataset.open;
+      D = DOCS[CUR].data;
+      hideHome();
+      renderViewTabs();
+      renderAll();
+      requestAnimationFrame(()=>fitView());
+      switchPane('node');
+    };
+  });
+}
+
+function countNodes(n){
+  if (!n) return 0;
+  return 1 + (n.children||[]).reduce((t,c)=>t+countNodes(c), 0);
+}
+
+/* 起始页上的主行动 */
+function bindHome(){
+  const el = document.getElementById('home');
+  if (!el) return;
+
+  // 新建空白
+  const b0 = document.getElementById('hmBlank');
+  if (b0) b0.onclick = ()=>{
+    const d = blankDoc();
+    DOCS = [{id: uid(), name: d.title, data: d}];
+    CUR = 0; D = d;
+    hideHome();
+    renderViewTabs();
+    renderAll();
+    requestAnimationFrame(()=>fitView());
+    switchPane('node');
+    toast('已新建空白画板');
+  };
+
+  // 打开示例
+  const b1 = document.getElementById('hmDemo');
+  if (b1) b1.onclick = ()=>{
+    const d = seedDoc();
+    DOCS = [{id: uid(), name: d.title, data: d}];
+    CUR = 0; D = d;
+    hideHome();
+    renderViewTabs();
+    renderAll();
+    requestAnimationFrame(()=>fitView());
+    switchPane('node');
+    toast('已载入示例');
+  };
+
+  // 导入工程
+  const b2 = document.getElementById('hmImport');
+  if (b2) b2.onclick = ()=> $('#fileIn').click();
+
+  // 继续上次
+  const b3 = document.getElementById('hmContinue');
+  if (b3) b3.onclick = ()=>{
+    hideHome();
+    renderAll();
+    requestAnimationFrame(()=>fitView());
+  };
+
+  // 顶栏 logo 点击回起始页
+  const brand = document.querySelector('.brand');
+  if (brand){
+    brand.style.cursor = 'pointer';
+    brand.title = '回到起始页';
+    brand.onclick = ()=>{ showHome(); };
+  }
+}
+
+/* 空白画板文档 */
+function blankDoc(){
+  return {
+    title: '未命名画板',
+    sub: '',
+    layout: 'mind',
+    theme: {shape:'round', edge:'curve', lineW:1.6, pack:'normal'},
+    root: {id: uid(), text:'中心主题', sub:'', note:'', fn:'',
+           color:'', collapsed:false, children:[]},
+    footnotes: [],
+    notes: [],
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   节点尺寸：自动按内容 + 手动拖拽（像 Excel 单元格）
+
+   用户要求：笔记内容多，框应该能按文字自动调宽，也能手动拖。
+
+   数据模型：node.w = 手动指定宽度(px, 相对基准字号)；0/缺省 = 自动。
+   布局时 nodeSize 优先用手动值。
+   交互：选中节点后，方框右下角出现拖拽手柄；拖动改变 node.w / node.h。
+   ═══════════════════════════════════════════════════════════════════ */
+
+let RESIZE = null;
+
+function onNodeResizeDown(ev, id){
+  if (ev.button !== 0) return;
+  ev.stopPropagation();
+  ev.preventDefault();
+  const n = findNode(id);
+  if (!n) return;
+  const it = LAY.byId.get(id);
+  if (!it) return;
+  RESIZE = {
+    id,
+    x0: ev.clientX,
+    y0: ev.clientY,
+    w0: it.w,
+    h0: it.h,
+    f: (it.size && it.size.fs ? it.size.fs / 13 : 1),
+  };
+  document.body.classList.add('resizing');
+  window.addEventListener('mousemove', onResizeMove);
+  window.addEventListener('mouseup', onResizeUp);
+}
+
+function onResizeMove(ev){
+  if (!RESIZE) return;
+  const dx = (ev.clientX - RESIZE.x0) / VIEW.k;
+  const dy = (ev.clientY - RESIZE.y0) / VIEW.k;
+  const n = findNode(RESIZE.id);
+  if (!n) return;
+  // 最小尺寸保护
+  const minW = 60 * RESIZE.f;
+  const minH = 28 * RESIZE.f;
+  n.w = Math.max(minW, RESIZE.w0 + dx);
+  n.h = Math.max(minH, RESIZE.h0 + dy);
+  scheduleRender();
+}
+
+function onResizeUp(){
+  if (!RESIZE) return;
+  window.removeEventListener('mousemove', onResizeMove);
+  window.removeEventListener('mouseup', onResizeUp);
+  RESIZE = null;
+  document.body.classList.remove('resizing');
+  snapshot();
+  renderAll();
+  toast('已调整尺寸（双击手柄可恢复自动）');
+}
+
+/* 恢复自动尺寸 */
+function resetNodeSize(id){
+  const n = findNode(id);
+  if (!n) return;
+  n.w = 0; n.h = 0;
+  commitChange(()=>{});
+  renderAll();
+  toast('已恢复自动尺寸');
+}
+
+/* 渲染尺寸手柄（在选中节点的右下角） */
+function drawResizeHandle(g, it){
+  const f = (it.size && it.size.fs ? it.size.fs / 13 : 1);
+  const s = Math.max(9, 11 * f);
+  const x = it.x + it.w - s / 2;
+  const y = it.y + it.h - s / 2;
+  // 注意：p2b.js 里的 add() 是 buildSVG 的局部函数，作用域不外泄，
+  // 这里必须自己构造 SVG 元素。
+  const NS = 'http://www.w3.org/2000/svg';
+  const h = document.createElementNS(NS, 'rect');
+  h.setAttribute('x', x);
+  h.setAttribute('y', y);
+  h.setAttribute('width', s);
+  h.setAttribute('height', s);
+  h.setAttribute('rx', 2);
+  h.setAttribute('fill', '#2563A8');
+  h.setAttribute('stroke', '#fff');
+  h.setAttribute('stroke-width', 1.4);
+  h.setAttribute('class', 'rsz-handle');
+  g.appendChild(h);
+  h.style.cursor = 'nwse-resize';
+  h.addEventListener('mousedown', ev => onNodeResizeDown(ev, it.n.id));
+  h.addEventListener('dblclick', ev => {
+    ev.stopPropagation();
+    resetNodeSize(it.n.id);
+  });
+  return h;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
    初始示例：医疗器械 EMC 标准引用体系
    ═══════════════════════════════════════════════════════════════════ */
 function seedDoc(){
@@ -3602,6 +3963,7 @@ function bindUI(){
   walkAll(D.root,n=>{ if(!Array.isArray(n.children)) n.children=[]; });
 
   bindUI();
+  bindHome();
   syncLayoutButtons();
   renderViewTabs();
   snapshot();
@@ -3609,12 +3971,9 @@ function bindUI(){
   renderAll();
   requestAnimationFrame(()=>{ fitView(); });
   switchPane('node');
-  if (!localStorage.getItem(SAVE_KEY+'-seen')){
-    try{ localStorage.setItem(SAVE_KEY+'-seen','1'); }catch(e){}
-    // 首次访问不再用全屏帮助遮罩盖住画布——那样第一眼看到的是说明而不是图，
-    // 看起来像页面坏了。改成右下角小卡片，画布始终可见。
-    setTimeout(()=>{ const w=$('#welcome'); if(w) w.classList.add('on'); },700);
-  }
+  // 首次进入显示起始页（导航），不直接显示预设的树图。
+  // 有已保存内容的第二次以后进入也先显示起始页，由用户选择"继续"或新建。
+  showHome();
 
   // 欢迎卡片交互
   const wEl=$('#welcome');
