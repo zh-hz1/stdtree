@@ -681,21 +681,21 @@ body.home-mode > header,body.home-mode .vtabs,body.home-mode main{display:none}
       <div class="hm-hero-r">
         <div class="hm-preview">
           <div class="hm-pbar"><i></i><i></i><i></i>
-            <span>yy9706.102 · 前四章</span></div>
+            <span>untitled · 新建画板</span></div>
           <div class="hm-pbody">
-            <div class="hm-root">YY 9706.102-2021</div>
+            <div class="hm-root">你的主题</div>
             <div class="hm-lv">
-              <div class="hm-nd"><b>第 1 章</b>范围、目的</div>
-              <div class="hm-nd o"><b>第 3 章</b>术语定义</div>
-              <div class="hm-nd g"><b>第 4 章</b>通用要求</div>
+              <div class="hm-nd"><b>分支一</b>要点</div>
+              <div class="hm-nd o"><b>分支二</b>要点</div>
+              <div class="hm-nd g"><b>分支三</b>要点</div>
             </div>
             <div class="hm-lv">
-              <div class="hm-lf">1.1 范围<br>1.2 目的<br>1.3 相关标准</div>
-              <div class="hm-lf">26 条术语<br>含英文全称</div>
-              <div class="hm-lf">4.1.1 电磁兼容<br>4.2 单一故障</div>
+              <div class="hm-lf">拖到别的框上<br>就挂到它下面</div>
+              <div class="hm-lf">双击方框<br>直接改字</div>
+              <div class="hm-lf">Ctrl 多选<br>批量编辑</div>
             </div>
           </div>
-          <div class="hm-pfoot"><span>102 节点 · 5 级</span>
+          <div class="hm-pfoot"><span>任意层级</span>
             <span>PNG · SVG · PDF · HTML</span></div>
         </div>
       </div>
@@ -1716,7 +1716,13 @@ function fitView(){
   const w=+SVG.getAttribute('width'), h=+SVG.getAttribute('height');
   const sw=st.clientWidth, sh=st.clientHeight;
   const pad=30;
-  const kFit=Math.min((sw-pad*2)/w,(sh-pad*2)/h,1.4);
+  // 上限 1.4 只适用于「内容已经很满」的大图。
+  // 内容很少时（如新建画板只有 4 个节点）必须允许放大到铺满视口，
+  // 否则图只占画布一小块，看起来像页面没加载出来（实测已复现）。
+  // 判据：若按视口算出的缩放远大于 1.4，说明内容很小，允许放大到 3.2。
+  const kRaw=Math.min((sw-pad*2)/w,(sh-pad*2)/h);
+  const kCap=(kRaw>1.6)?3.2:1.4;
+  const kFit=Math.min(kRaw,kCap);
 
   // 最小可读：正文 13px × fs × k 低于 8.5px 就没法看，改用「铺满宽度 + 可平移」
   const MIN_PX=8.5;
@@ -3482,8 +3488,17 @@ function blankDoc(){
     sub: '',
     layout: 'mind',
     theme: {shape:'round', edge:'curve', lineW:1.6, pack:'normal'},
-    root: {id: uid(), text:'中心主题', sub:'', note:'', fn:'',
-           color:'', collapsed:false, children:[]},
+    // 新建时给出三个起点节点，而不是只有一个光秃秃的中心节点。
+    // 只有一个节点时画布 99.8% 是空白，用户会以为页面崩了（实测已复现）。
+    root: {id: uid(), text:'中心主题', sub:'', note:'', fn:'', color:'',
+           collapsed:false, children:[
+             {id: uid(), text:'分支一', sub:'双击改字', note:'', fn:'',
+              color:'', collapsed:false, children:[]},
+             {id: uid(), text:'分支二', sub:'', note:'', fn:'',
+              color:'', collapsed:false, children:[]},
+             {id: uid(), text:'分支三', sub:'', note:'', fn:'',
+              color:'', collapsed:false, children:[]},
+           ]},
     footnotes: [],
     notes: [],
   };
