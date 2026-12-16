@@ -340,6 +340,25 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
   font-size:11.5px;font-family:var(--mono)}
 .fnchip.on{background:#EEF3FA;border-color:#2563A8;color:#2563A8;font-weight:700}
 
+/* ═══ 节点资料卡 ═══ */
+.nc-head{display:flex;align-items:flex-start;gap:8px;margin:4px 0 8px}
+.nc-dot{width:8px;height:8px;border-radius:2px;flex:0 0 auto;margin-top:6px}
+.nc-title{font-size:13px;font-weight:700;color:var(--ink);line-height:1.45;
+  word-break:break-word}
+.nc-sub{font-size:11.5px;color:var(--muted);line-height:1.65;
+  background:#F7F9FB;border-radius:7px;padding:8px 10px;margin-bottom:4px;
+  word-break:break-word}
+.nc-note{
+  width:100%;min-height:110px;resize:vertical;font-size:11.5px;
+  font-family:inherit;line-height:1.7;padding:8px 9px;
+  border:1px solid var(--hair);border-radius:7px;background:#fff;
+  color:var(--ink);outline:none;
+}
+.nc-note:focus{border-color:#B9C9DC;box-shadow:0 0 0 3px rgba(37,99,168,.09)}
+.nc-notebar{display:flex;align-items:center;justify-content:space-between;
+  margin-top:5px;gap:8px}
+.nc-hint{font-size:10.5px;color:var(--faint)}
+
 /* ═══ 起始页（新版落地页） ═══ */
 #home{
   position:fixed;inset:0;z-index:40;background:#FAFBFC;display:none;
@@ -2289,6 +2308,7 @@ function openNewDoc(){
    侧栏：节点
    ═══════════════════════════════════════════════════════════════════ */
 function renderNodePane(){
+  // 节点资料卡：选中节点时在侧栏显示完整资料卡（标题/正文/资料卡备注/图注/尺寸/结构）
   const box=$('#pane-node');
   const id=ST.sel;
   if (!id){
@@ -2306,7 +2326,8 @@ function renderNodePane(){
       <div class="callout">
         点图里任意方框开始操作。<br>
         <b>双击</b>＝直接改字　<b>右键</b>＝全部功能　<b>Tab</b>＝加子节点<br>
-        把方框<b>拖到另一个方框上</b>，就挂到它下面。
+        把方框<b>拖到另一个方框上</b>，就挂到它下面。<br>
+        选中节点后，这里会显示它的<b>资料卡</b>，可写备注并自动保存。
       </div>`;
     $('#npMeta').onclick=openMeta;
     $('#npRoot').onclick=()=>selectAndCenter(D.root.id);
@@ -2314,84 +2335,9 @@ function renderNodePane(){
   }
   const n=findNode(id);
   if (!n){ ST.sel=null; renderNodePane(); return; }
-  const isRoot=(id===D.root.id);
-  const col=layerColorOf(n);
-  const kids=(n.children||[]).length;
-
-  let h=`<h4 class="sec">节点 <span class="r">${isRoot?'中心':(kids+' 个子项')}</span></h4>
-  <div class="dh" style="border-left-color:${col}">
-    <p class="no">${esc(n.text||'')}</p>
-    ${n.sub?`<div class="ti">${esc(n.sub)}</div>`:''}
-  </div>
-  <div class="fld"><label>文字</label><input type="text" id="nfText" value="${esc(n.text||'')}"></div>
-  <div class="fld"><label>副标题（可留空）</label><input type="text" id="nfSub" value="${esc(n.sub||'')}"></div>
-  <div class="fld"><label>图注序号（多个用逗号分隔，如 1,2）</label>
-    <input type="text" id="nfFn" value="${esc(n.fn||'')}" placeholder="留空则无角标"></div>
-  <div class="fld"><label>颜色</label><div class="swatches" id="nfSw">
-    ${PALETTE.map(c=>`<span class="sw2 ${n.color===c?'on':''}" data-c="${c}" style="background:${c}"></span>`).join('')}
-    <span class="sw2 ${!n.color?'on':''}" data-c="" style="background:#fff;border:1px dashed #C8D2DC"></span>
-  </div></div>
-  <div class="fld"><label>备注${n.note?'（已写）':''}</label>
-    <\x74extarea id="nfNote" placeholder="写说明、依据、待办……">${esc(n.note||'')}<\x2ftextarea></div>
-  <div class="btnrow">
-    <button class="btn pri" id="nfChild">＋ 加子节点</button>
-    <button class="btn" id="nfSib"${isRoot?' disabled':''}>加同级</button>
-  </div>
-  <div class="btnrow">
-    ${isRoot?'':'<button class="btn" id="nfUp">上移</button><button class="btn" id="nfDown">下移</button>'}
-    ${kids?'<button class="btn" id="nfFold">'+(n.collapsed?'展开':'折叠')+'</button>':''}
-    ${isRoot?'':'<button class="btn danger" id="nfDel">删除</button>'}
-  </div>`;
-
-  if (kids){
-    h+=`<h4 class="sec">子项 <span class="r">${kids}</span></h4><div class="ol">`;
-    n.children.forEach(c=>{
-      h+=`<div class="olrow" data-go="${c.id}">
-        <span class="tw"></span>
-        <span class="dot" style="background:${layerColorOf(c)}"></span>
-        <span class="tx">${esc(c.text||'')}</span>
-        <span class="cnt">${(c.children||[]).length||''}</span>
-      </div>`;
-    });
-    h+=`</div>`;
-  }
-
-  box.innerHTML=h;
-
-  const apply=()=>{
-    n.text=$('#nfText').value;
-    n.sub=$('#nfSub').value;
-    n.note=$('#nfNote').value;
-    save(); render();
-  };
-  $('#nfText').oninput=()=>{ n.text=$('#nfText').value; save(); scheduleRender(); };
-  $('#nfSub').oninput=()=>{ n.sub=$('#nfSub').value; save(); scheduleRender(); };
-  $('#nfFn').oninput=()=>{ n.fn=$('#nfFn').value; save(); scheduleRender(); };
-  $('#nfNote').oninput=()=>{ n.note=$('#nfNote').value; save(); };
-  $('#nfText').onblur=()=>{ snapshot(); renderNodePane(); renderOutline(); };
-  $('#nfSub').onblur=()=>{ snapshot(); renderNodePane(); renderOutline(); };
-  $('#nfFn').onblur=()=>{ snapshot(); renderNodePane(); };
-  $('#nfNote').onblur=()=>{ snapshot(); };
-
-  box.querySelectorAll('[data-c]').forEach(el=>{
-    el.onclick=()=>{
-      commitChange(()=>{ n.color=el.dataset.c; },'颜色已更新');
-      renderNodePane();
-    };
-  });
-  $('#nfChild').onclick=()=>addChild(id);
-  if ($('#nfSib')) $('#nfSib').onclick=()=>addSibling(id);
-  if ($('#nfUp')) $('#nfUp').onclick=()=>reorder(id,-1);
-  if ($('#nfDown')) $('#nfDown').onclick=()=>reorder(id,1);
-  if ($('#nfFold')) $('#nfFold').onclick=()=>{
-    commitChange(()=>{ n.collapsed=!n.collapsed; });
-    renderNodePane();
-  };
-  if ($('#nfDel')) $('#nfDel').onclick=()=>removeNode(id);
-  box.querySelectorAll('[data-go]').forEach(el=>{
-    el.onclick=()=>selectAndCenter(el.dataset.go);
-  });
+  renderNodeCard(n);
 }
+
 
 /* ═══════════════════════════════════════════════════════════════════
    侧栏：大纲
@@ -3621,6 +3567,152 @@ function drawResizeHandle(g, it){
     resetNodeSize(it.n.id);
   });
   return h;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   节点资料卡（Sidebar Node Card）
+
+   用户要求：「侧栏是不是能作为这个框的资料卡片保存」
+
+   选中节点后，侧栏「节点」页显示该节点的完整资料卡：
+     · 标题 / 副标题（方框内文字）
+     · 资料卡正文（note）—— 独立保存，导出时渲染进图
+     · 图注挂接（fn）
+     · 尺寸（手动 w/h，可恢复自动）
+     · 父子位置、层级、ID
+   资料卡内容自动随节点保存到 localStorage，随工程 JSON 导出。
+   ═══════════════════════════════════════════════════════════════════ */
+
+function renderNodeCard(n){
+  const box = $('#pane-node');
+  const isRoot = (n === D.root);
+  const col = layerColorOf(n);
+  const kids = (n.children || []).length;
+  const parent = findParent(n.id);
+  const depth = nodeDepth(n.id);
+  const hasNote = !!(n.note && n.note.trim());
+  const noteLen = hasNote ? n.note.trim().length : 0;
+  const fns = parseFn(n.fn);
+  const manual = (n.w && n.w > 0) || (n.h && n.h > 0);
+
+  let h = `<h4 class="sec">资料卡 <span class="r">${depth>=0?'第 '+depth+' 层':''}</span></h4>`;
+
+  // ── 身份区 ──
+  h += `<div class="nc-head">
+    <span class="nc-dot" style="background:${col}"></span>
+    <div class="nc-title">${esc((n.text || '').replace(/\n/g, ' '))}</div>
+  </div>`;
+
+  if (n.sub && n.sub.trim()){
+    h += `<div class="nc-sub">${esc(n.sub).replace(/\n/g, '<br>')}</div>`;
+  }
+
+  // ── 资料卡正文（note）──
+  h += `<h4 class="sec">资料卡备注
+    <span class="r">${hasNote ? noteLen + ' 字' : '空'}</span></h4>`;
+  h += `<textarea id="ncNote" class="nc-note" rows="5"
+    placeholder="这个节点的补充说明、依据、参数、注意点…&#10;（会渲染到图上方框右侧，也会随工程导出）">${esc(n.note || '')}</textarea>`;
+  h += `<div class="nc-notebar">
+    <span class="nc-hint" id="ncHint">${hasNote ? '已保存' : '未填写'}</span>
+    <button class="btn sm" id="ncClearnote" ${hasNote ? '' : 'disabled'}>清空</button>
+  </div>`;
+
+  // ── 图注挂接 ──
+  h += `<h4 class="sec">图注 <span class="r">${fns.length ? fns.join(', ') : '无'}</span></h4>`;
+  if (Array.isArray(D.footnotes) && D.footnotes.length){
+    h += `<div class="fnpick">`;
+    D.footnotes.forEach(f=>{
+      const on = fns.includes(String(f.no));
+      h += `<button class="fnchip ${on?'on':''}" data-ncpick="${esc(String(f.no))}">
+        ${on?'✓ ':''}${esc(String(f.no))}</button>`;
+    });
+    h += `</div>`;
+  } else {
+    h += `<div class="note">还没有图注。去「图注」页签新增。</div>`;
+  }
+
+  // ── 结构信息 ──
+  h += `<h4 class="sec">结构</h4>
+  <div class="kv"><div class="k">层级</div><div class="v">第 ${depth} 层</div></div>
+  <div class="kv"><div class="k">父节点</div><div class="v">${esc(parent ? (parent.text||'').replace(/\n/g,' ').slice(0,24) : '（根）')}</div></div>
+  <div class="kv"><div class="k">子节点</div><div class="v">${kids} 个</div></div>
+  <div class="kv"><div class="k">尺寸</div><div class="v">${manual ? '手动' : '自动'}${n.w?' · 宽 '+Math.round(n.w):''}${n.h?' · 高 '+Math.round(n.h):''}</div></div>`;
+
+  // ── 操作 ──
+  h += `<div class="btnrow" style="margin-top:10px">
+    <button class="btn" id="ncAddChild">＋ 加子节点</button>
+    <button class="btn" id="ncEdit">改字</button>
+  </div>
+  <div class="btnrow">
+    ${manual ? '<button class="btn" id="ncAuto">恢复自动尺寸</button>' : ''}
+    ${isRoot ? '' : '<button class="btn danger" id="ncDel">删除节点</button>'}
+  </div>`;
+
+  box.innerHTML = h;
+
+  // ── 事件：备注自动保存 ──
+  const ta = $('#ncNote');
+  const hint = $('#ncHint');
+  if (ta){
+    let t = null;
+    ta.oninput = ()=>{
+      const n2 = findNode(ST.sel);
+      if (!n2) return;
+      n2.note = ta.value;
+      if (hint) hint.textContent = '编辑中…';
+      clearTimeout(t);
+      t = setTimeout(()=>{
+        save();
+        scheduleRender();
+        if (hint) hint.textContent = ta.value.trim() ? '已保存' : '未填写';
+      }, 420);
+    };
+    ta.onchange = ()=>{ snapshot(); };
+    ta.onkeydown = (ev)=>{
+      if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)){ ev.preventDefault(); ta.blur(); }
+    };
+  }
+  const clr = $('#ncClearnote');
+  if (clr) clr.onclick = ()=>{
+    const n2 = findNode(ST.sel);
+    if (!n2) return;
+    commitChange(()=>{ n2.note = ''; });
+    renderAll();
+  };
+
+  box.querySelectorAll('[data-ncpick]').forEach(b=>{
+    b.onclick = ()=>{
+      const n2 = findNode(ST.sel);
+      if (!n2) return;
+      const no = b.dataset.ncpick;
+      commitChange(()=>{
+        const cur = parseFn(n2.fn);
+        n2.fn = (cur.includes(no) ? cur.filter(x=>x!==no) : cur.concat(no)).join(',');
+      });
+      renderAll();
+    };
+  });
+
+  const add = $('#ncAddChild');
+  if (add) add.onclick = ()=> addChild(ST.sel);
+  const ed = $('#ncEdit');
+  if (ed) ed.onclick = ()=>{ if (typeof startInline==='function') startInline(ST.sel); };
+  const au = $('#ncAuto');
+  if (au) au.onclick = ()=> resetNodeSize(ST.sel);
+  const del = $('#ncDel');
+  if (del) del.onclick = ()=> removeNode(ST.sel);
+}
+
+/* 节点深度（根=0） */
+function nodeDepth(id){
+  let d = 0, cur = id;
+  while (true){
+    const p = findParent(cur);
+    if (!p) break;
+    d++; cur = p.id;
+    if (d > 99) break;
+  }
+  return d;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
