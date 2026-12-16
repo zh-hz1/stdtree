@@ -340,208 +340,152 @@ h4.sec .r{margin-left:auto;font-weight:400;color:var(--faint);font-size:10px}
   font-size:11.5px;font-family:var(--mono)}
 .fnchip.on{background:#EEF3FA;border-color:#2563A8;color:#2563A8;font-weight:700}
 
-/* ═══ 起始页 ═══ */
+/* ═══ 起始页（新版落地页） ═══ */
 #home{
-  position:fixed;inset:0;z-index:40;background:var(--paper);
-  display:none;overflow-y:auto;
+  position:fixed;inset:0;z-index:40;background:#FAFBFC;display:none;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
 }
 #home.on{display:block}
 body.home-mode header,body.home-mode .vtabs,body.home-mode main{display:none}
-.hm-wrap{max-width:940px;margin:0 auto;padding:56px 32px 72px}
-.hm-head h2{font-size:30px;margin:0 0 8px;font-weight:700;letter-spacing:.5px;
-  color:var(--ink)}
-.hm-head p{font-size:14px;color:var(--muted);margin:0 0 34px}
-.hm-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.hm-big{
-  display:flex;flex-direction:column;align-items:flex-start;gap:4px;
-  padding:20px 22px;border:1px solid var(--hair);border-radius:12px;
-  background:#fff;cursor:pointer;text-align:left;font-family:inherit;
-  transition:.15s;box-shadow:var(--sh1);
-}
-.hm-big:hover{border-color:#C3D3E4;box-shadow:var(--sh2);transform:translateY(-1px)}
-.hm-big.pri{background:var(--ink);border-color:var(--ink)}
-.hm-big.pri b,.hm-big.pri span{color:#fff}
-.hm-big.pri svg{stroke:#fff}
-.hm-big svg{width:22px;height:22px;stroke:var(--blue);fill:none;stroke-width:1.7;
-  stroke-linecap:round;margin-bottom:6px}
-.hm-big b{font-size:14px;color:var(--ink);font-weight:700}
-.hm-big span{font-size:11.5px;color:var(--faint)}
-.hm-sec{margin-top:40px}
-.hm-sec h3{font-size:13px;font-weight:700;color:var(--ink);margin:0 0 12px;
-  padding-bottom:8px;border-bottom:1px solid var(--hair)}
-.hm-recent{display:flex;flex-wrap:wrap;gap:8px}
-.hm-doc{
-  display:flex;flex-direction:column;gap:2px;padding:10px 14px;min-width:170px;
-  border:1px solid var(--hair);border-radius:9px;background:#fff;
-  cursor:pointer;font-family:inherit;text-align:left;
-}
-.hm-doc:hover{border-color:#C3D3E4;background:#FBFCFE}
-.hm-doc-nm{font-size:12.5px;color:var(--ink);font-weight:600;
-  max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hm-doc-meta{font-size:10.5px;color:var(--faint)}
-.hm-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.hm-feat{
-  padding:13px 15px;border:1px solid var(--hair2);border-radius:9px;background:#fff;
-  display:flex;flex-direction:column;gap:3px;
-}
-.hm-feat b{font-size:12.5px;color:var(--ink);font-weight:700}
-.hm-feat span{font-size:11px;color:var(--muted);line-height:1.6}
-.hm-foot{margin-top:44px;font-size:11px;color:var(--faint);
-  padding-top:16px;border-top:1px solid var(--hair2)}
+.hm-shell{max-width:1180px;margin:0 auto;padding:0 28px 76px}
 
-@media (max-width:760px){
-  .hm-wrap{padding:34px 18px 56px}
-  .hm-head h2{font-size:23px}
-  .hm-actions{grid-template-columns:1fr}
-  .hm-feats{grid-template-columns:1fr 1fr}
+.hm-hero{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);
+  gap:64px;align-items:center;padding:74px 0 66px;
 }
-.exp button{
-  height:56px;border:1px solid var(--hair);border-radius:7px;background:#fff;cursor:pointer;
-  font-family:inherit;font-size:11.5px;color:var(--ink2);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:4px;transition:.12s;
+.hm-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;
+  border-radius:20px;background:#EEF4FA;border:1px solid #D9E6F3;
+  font-size:11.5px;font-weight:600;color:#2C5F8A;letter-spacing:.2px;
+  margin-bottom:20px;
 }
-.exp button:hover{border-color:var(--ink2);background:#FAFBFC}
-.exp button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;
+.hm-eyebrow i{width:5px;height:5px;border-radius:50%;background:#2C5F8A;
+  font-style:normal}
+.hm-hero h1{
+  font-size:42px;line-height:1.17;letter-spacing:-1.3px;font-weight:700;
+  margin:0 0 18px;color:#15181D;
+}
+.hm-hero h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,#2C5F8A 10%,#C2542B 92%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+.hm-sub{
+  font-size:15px;line-height:1.78;color:#3A4048;max-width:510px;
+  margin:0 0 30px;
+}
+.hm-cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.hm-btn{
+  height:46px;padding:0 22px;border-radius:11px;font-size:14px;font-weight:600;
+  cursor:pointer;transition:.16s;display:inline-flex;align-items:center;gap:8px;
+  border:1px solid transparent;font-family:inherit;
+}
+.hm-btn svg{width:16px;height:16px}
+.hm-btn.pri{
+  background:#15181D;color:#fff;
+  box-shadow:0 8px 22px -10px rgba(21,24,29,.5);
+}
+.hm-btn.pri:hover{background:#000;transform:translateY(-2px);
+  box-shadow:0 12px 28px -10px rgba(21,24,29,.6)}
+.hm-btn.ghost{
+  background:#fff;border-color:#E5E8EC;color:#3A4048;
+  box-shadow:0 1px 2px rgba(21,24,29,.04);
+}
+.hm-btn.ghost:hover{border-color:#CFD6DE;transform:translateY(-2px)}
+.hm-badge{display:flex;gap:20px;font-size:12px;color:#9AA1AC;flex-wrap:wrap}
+.hm-badge span{display:inline-flex;align-items:center;gap:6px}
+.hm-badge svg{width:13px;height:13px;stroke:#1D7A5A;fill:none;stroke-width:2.2}
+
+.hm-preview{
+  background:#fff;border:1px solid #E5E8EC;border-radius:16px;overflow:hidden;
+  box-shadow:0 2px 6px rgba(21,24,29,.07),0 24px 56px -20px rgba(21,24,29,.16);
+}
+.hm-pbar{
+  height:38px;background:#F2F4F7;border-bottom:1px solid #E5E8EC;
+  display:flex;align-items:center;gap:6px;padding:0 13px;
+}
+.hm-pbar i{width:9px;height:9px;border-radius:50%;background:#DDE1E6;
+  display:block}
+.hm-pbar span{margin-left:auto;font-size:10.5px;color:#9AA1AC;
+  font-family:Consolas,monospace}
+.hm-pbody{
+  padding:22px 18px;min-height:330px;display:flex;flex-direction:column;
+  justify-content:center;gap:9px;
+  background:radial-gradient(circle at 1px 1px,#E7EAEE 1px,transparent 0) 0 0/18px 18px,#fff;
+}
+.hm-root{
+  align-self:center;padding:9px 17px;border-radius:9px;background:#15181D;
+  color:#fff;font-size:11.5px;font-weight:700;
+  box-shadow:0 3px 10px -3px rgba(21,24,29,.4);
+}
+.hm-lv{display:flex;gap:8px;justify-content:center}
+.hm-nd{
+  flex:1;max-width:150px;padding:7px 10px;border-radius:7px;background:#fff;
+  border:1.5px solid #2C5F8A;font-size:10.5px;color:#3A4048;line-height:1.35;
+  box-shadow:0 1px 2px rgba(21,24,29,.04);
+}
+.hm-nd b{display:block;font-size:10.5px;color:#2C5F8A;font-weight:700;
+  margin-bottom:1px}
+.hm-nd.o{border-color:#C2542B}
+.hm-nd.o b{color:#C2542B}
+.hm-nd.g{border-color:#1D7A5A}
+.hm-nd.g b{color:#1D7A5A}
+.hm-lf{
+  flex:1;max-width:150px;padding:5px 8px;border-radius:5px;background:#F2F4F7;
+  font-size:9.5px;color:#6E7681;border-left:2px solid #9AA1AC;line-height:1.45;
+  white-space:nowrap;
+}
+.hm-pfoot{
+  border-top:1px solid #E5E8EC;padding:10px 14px;font-size:10px;
+  color:#9AA1AC;font-family:Consolas,monospace;
+  display:flex;justify-content:space-between;
+}
+
+.hm-sec2{margin-bottom:66px}
+.hm-shead{margin-bottom:30px}
+.hm-k{
+  font-size:11.5px;font-weight:700;color:#2C5F8A;letter-spacing:1.2px;
+  text-transform:uppercase;margin-bottom:10px;display:block;
+}
+.hm-shead h2{font-size:27px;letter-spacing:-.6px;font-weight:700;
+  margin:0 0 10px;color:#15181D}
+.hm-shead p{font-size:14px;color:#6E7681;max-width:580px;line-height:1.75;
+  margin:0}
+.hm-feats2{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.hm-f2{
+  padding:24px 22px;background:#fff;border:1px solid #E5E8EC;
+  border-radius:16px;transition:.18s;
+}
+.hm-f2:hover{border-color:#CFD9E4;
+  box-shadow:0 1px 3px rgba(21,24,29,.06),0 8px 24px -12px rgba(21,24,29,.10);
+  transform:translateY(-2px)}
+.hm-ic{
+  width:34px;height:34px;border-radius:9px;background:#EEF4FA;
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px;
+}
+.hm-ic svg{width:17px;height:17px;stroke:#2C5F8A;fill:none;stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round}
-.exp button.pri{background:var(--ink);border-color:var(--ink);color:#fff}
-.exp button.pri:hover{background:#2A3648}
-.exp button .q{font-size:9.5px;opacity:.62}
+.hm-f2 h3{font-size:14.5px;font-weight:700;margin:0 0 6px;letter-spacing:-.2px}
+.hm-f2 p{font-size:12.5px;color:#6E7681;line-height:1.7;margin:0}
 
-/* ═══ 右键菜单 ═══ */
-#ctx{
-  position:fixed;z-index:80;background:#fff;border:1px solid var(--hair);
-  border-radius:9px;box-shadow:var(--sh3);padding:5px;min-width:186px;
-  display:none;pointer-events:auto;
-}
-#ctx.on{display:block;animation:ctxIn .11s ease-out}
-@keyframes ctxIn{from{opacity:0;transform:scale(.97) translateY(-3px)}to{opacity:1;transform:none}}
-#ctx .mi{
-  display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:5px;cursor:pointer;
-  font-size:12px;color:var(--ink2);white-space:nowrap;
-}
-#ctx .mi:hover{background:#F1F5FA;color:var(--ink)}
-#ctx .mi .k{margin-left:auto;font-size:10px;color:var(--faint);font-family:var(--mono)}
-#ctx .mi.danger:hover{background:#FEF6F5;color:var(--accent)}
-#ctx .sep{height:1px;background:var(--hair2);margin:4px 3px}
-#ctx .hd{font-size:9.5px;color:var(--faint);padding:3px 9px 5px;letter-spacing:.3px}
+.hm-recent2{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.hm-recent2 .empty{grid-column:1/-1;font-size:12.5px;color:#9AA1AC}
 
-/* ═══ 行内编辑 ═══ */
-#inline{
-  position:absolute;z-index:70;border:2px solid var(--blue);border-radius:7px;
-  background:#fff;display:none;box-shadow:0 6px 22px rgba(37,99,168,.22);
+@media (max-width:1080px){
+  .hm-hero{grid-template-columns:1fr;gap:38px;padding:52px 0 44px}
+  .hm-hero h1{font-size:34px}
+  .hm-feats2{grid-template-columns:1fr 1fr}
+  .hm-recent2{grid-template-columns:1fr 1fr}
 }
-#inline.on{display:block}
-#inline textarea{
-  width:100%;height:100%;border:0;outline:none;resize:none;background:transparent;
-  font-family:var(--ui);color:var(--ink);padding:6px 8px;line-height:1.5;
-  overflow:hidden;text-align:center;
+@media (max-width:700px){
+  .hm-shell{padding:0 16px 56px}
+  .hm-hero h1{font-size:27px;letter-spacing:-.7px}
+  .hm-sub{font-size:13.5px}
+  .hm-btn{height:43px;padding:0 16px;font-size:13px}
+  .hm-shead h2{font-size:22px}
+  .hm-feats2,.hm-recent2{grid-template-columns:1fr}
 }
-
-/* ═══ 弹窗 ═══ */
-.modal{
-  position:fixed;inset:0;z-index:90;background:rgba(20,28,40,.42);
-  display:none;align-items:center;justify-content:center;padding:24px;
-  backdrop-filter:blur(1.5px);
-}
-.modal.on{display:flex}
-.mbox{
-  background:#fff;border-radius:12px;box-shadow:var(--sh3);width:100%;max-width:560px;
-  max-height:86vh;display:flex;flex-direction:column;overflow:hidden;
-}
-.mhd{
-  padding:14px 18px;border-bottom:1px solid var(--hair);display:flex;align-items:center;
-  gap:8px;flex:0 0 auto;
-}
-.mhd h3{margin:0;font-size:14px;font-weight:700}
-.mhd .cl{margin-left:auto;width:26px;height:26px;border:0;background:transparent;
-  border-radius:6px;cursor:pointer;color:var(--faint);font-size:17px;line-height:1;padding:0}
-.mhd .cl:hover{background:#F3F5F8;color:var(--ink)}
-.mbd{flex:1 1 auto;overflow-y:auto;padding:14px 18px}
-.mft{
-  padding:11px 18px;border-top:1px solid var(--hair);display:flex;gap:7px;
-  justify-content:flex-end;flex:0 0 auto;background:#FAFBFC;
-}
-.msrch{
-  width:100%;height:32px;border:1px solid var(--hair);border-radius:6px;padding:0 10px;
-  font-size:12.5px;font-family:inherit;outline:none;margin-bottom:10px;
-}
-.msrch:focus{border-color:#B9C9DC;box-shadow:0 0 0 3px rgba(37,99,168,.08)}
-.mlist{max-height:46vh;overflow-y:auto;margin:0 -4px}
-.mitem{
-  display:flex;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;
-  border:1px solid transparent;align-items:flex-start;
-}
-.mitem:hover{background:#F5F8FB;border-color:#E3ECF5}
-.mitem .dot{width:7px;height:7px;border-radius:2px;margin-top:6px;flex:0 0 auto}
-.mitem .mn{font-size:12.5px;font-weight:700}
-.mitem .mt{font-size:10.5px;color:var(--faint);line-height:1.55;margin-top:1px}
-.mitem .mp{font-size:10px;color:var(--faint);font-family:var(--mono);margin-top:2px}
-
-/* 模板选择 */
-.tpl{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.tplcard{
-  border:1px solid var(--hair);border-radius:9px;padding:12px;cursor:pointer;
-  transition:.13s;background:#fff;
-}
-.tplcard:hover{border-color:var(--blue);box-shadow:0 3px 14px rgba(37,99,168,.12);
-  transform:translateY(-1px)}
-.tplcard .t{font-size:12.5px;font-weight:700;margin-bottom:3px}
-.tplcard .d{font-size:10.5px;color:var(--faint);line-height:1.6}
-.tplcard svg{width:100%;height:52px;margin-bottom:8px;display:block}
-
-/* 帮助 */
-#help{
-  position:fixed;inset:0;z-index:95;background:rgba(20,28,40,.42);display:none;
-  align-items:center;justify-content:center;padding:24px;pointer-events:auto;
-}
-#help.on{display:flex}
-
-/* 首次访问提示：右下角小卡片，不遮画布。
-   原先首次访问直接弹全屏帮助遮罩，把首页整个盖住，
-   新用户第一眼看到的是说明而不是图，看起来像"页面坏了"。 */
-#welcome{
-  position:fixed;right:20px;bottom:20px;z-index:60;width:310px;
-  background:#fff;border:1px solid var(--hair);border-radius:12px;
-  box-shadow:var(--sh3);padding:16px 18px 14px;display:none;
-}
-#welcome.on{display:block}
-#welcome h4{font-size:13px;margin:0 0 7px;font-weight:700;color:var(--ink)}
-#welcome p{font-size:11.5px;line-height:1.8;color:var(--ink2);margin:0 0 10px}
-#welcome .wrow{display:flex;align-items:center;gap:6px;font-size:11.5px;
-  color:var(--ink2);padding:2px 0}
-#welcome .wrow b{color:var(--blue);font-weight:700}
-#welcome .wf{display:flex;gap:8px;margin-top:12px}
-#welcome .wf button{flex:1;height:30px;border-radius:7px;font-size:12px;
-  font-family:inherit;cursor:pointer;border:1px solid var(--hair);
-  background:#fff;color:var(--ink2)}
-#welcome .wf button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
-#welcome .xw{position:absolute;right:9px;top:8px;width:20px;height:20px;
-  border:0;background:transparent;color:var(--faint);cursor:pointer;
-  font-size:15px;line-height:1;padding:0}
-.hbox{
-  background:#fff;border-radius:13px;box-shadow:var(--sh3);max-width:720px;width:100%;
-  max-height:86vh;overflow-y:auto;padding:24px 28px;
-}
-.hbox h2{font-size:17px;margin:0 0 4px}
-.hbox .lead{font-size:12px;color:var(--muted);margin:0 0 18px;line-height:1.7}
-.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.hsec h5{font-size:11.5px;font-weight:700;margin:0 0 8px;color:var(--ink);
-  letter-spacing:.3px}
-.hrow{display:flex;gap:9px;font-size:11.5px;color:var(--ink2);line-height:1.9;
-  padding:3px 0;align-items:baseline}
-.hrow .kk{flex:0 0 92px;font-family:var(--mono);font-size:10.5px;color:var(--faint);
-  text-align:right}
-.hclose{margin-top:20px;display:flex;justify-content:flex-end}
-
-#drop{
-  position:fixed;inset:0;z-index:100;background:rgba(37,99,168,.10);
-  border:2.5px dashed var(--blue);display:none;align-items:center;justify-content:center;
-}
-#drop.on{display:flex}
-#drop .box{background:#fff;border-radius:13px;padding:30px 46px;text-align:center;
-  box-shadow:var(--sh3)}
-#drop p{margin:10px 0 0;font-size:14px;font-weight:700}
-#drop small{color:var(--faint);font-size:12px}
 
 /* ═══════════════════════════════════════════════════════════════════
    窄屏适配（手机 / 平板）
@@ -676,55 +620,105 @@ body.home-mode header,body.home-mode .vtabs,body.home-mode main{display:none}
 
 <!-- 起始页：首次进入显示导航，不直接显示预设树图 -->
 <div id="home">
-  <div class="hm-wrap">
-    <div class="hm-head">
-      <h2>树图</h2>
-      <p>把标准、笔记、流程整理成一张能讲清楚的图</p>
-    </div>
-
-    <div class="hm-actions">
-      <button class="hm-big pri" id="hmBlank">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        <b>新建空白画板</b>
-        <span>从一张白纸开始</span>
-      </button>
-      <button class="hm-big" id="hmDemo">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="5" rx="1.4"/>
-          <rect x="14" y="3" width="7" height="5" rx="1.4"/>
-          <rect x="14" y="10" width="7" height="5" rx="1.4"/>
-          <rect x="14" y="17" width="7" height="4" rx="1.4"/>
-          <path d="M10 5.5h4M10 5.5v7M10 12.5h4M10 12.5v6.5M10 19h4"/></svg>
-        <b>载入示例</b>
-        <span>看一个完整例子</span>
-      </button>
-      <button class="hm-big" id="hmImport">
-        <svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/>
-          <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-        <b>导入工程文件</b>
-        <span>.json，可继续编辑</span>
-      </button>
-    </div>
-
-    <div class="hm-sec" id="hmRecentBox">
-      <h3>最近打开</h3>
-      <div class="hm-recent" id="hmRecent"></div>
-    </div>
-
-    <div class="hm-sec">
-      <h3>能做什么</h3>
-      <div class="hm-feats">
-        <div class="hm-feat"><b>三种布局</b><span>思维导图 / 向右树 / 组织图</span></div>
-        <div class="hm-feat"><b>内容比例列宽</b><span>方框按文字量自动分配宽度</span></div>
-        <div class="hm-feat"><b>备注资料卡</b><span>节点右侧挂笔记，侧栏可编辑</span></div>
-        <div class="hm-feat"><b>图注系统</b><span>角标 + 图底自动排版，可开关</span></div>
-        <div class="hm-feat"><b>大纲多选</b><span>Ctrl/Shift 批量删除、改色、移动</span></div>
-        <div class="hm-feat"><b>多格式导出</b><span>PNG / SVG / PDF / 单文件网页</span></div>
+  <div class="hm-shell">
+    <header class="hm-hero">
+      <div class="hm-hero-l">
+        <span class="hm-eyebrow"><i></i>专业树状图工作台</span>
+        <h1>把标准、笔记、流程<br>整理成一张<em>讲得清的图</em></h1>
+        <p class="hm-sub">三种布局、内容自适应列宽、节点资料卡、图注系统、大纲批量编辑，
+          以及从 PNG 到单文件网页的完整导出。全部在本机浏览器里完成，不上传服务器。</p>
+        <div class="hm-cta">
+          <button class="hm-btn pri" id="hmBlank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            新建空白画板
+          </button>
+          <button class="hm-btn ghost" id="hmDemo">看一个完整示例</button>
+          <button class="hm-btn ghost" id="hmImport">导入工程文件</button>
+        </div>
+        <div class="hm-badge">
+          <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>离线可用</span>
+          <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>数据不出本机</span>
+          <span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>可导出可交付</span>
+        </div>
       </div>
-    </div>
+      <div class="hm-hero-r">
+        <div class="hm-preview">
+          <div class="hm-pbar"><i></i><i></i><i></i>
+            <span>yy9706.102 · 前四章</span></div>
+          <div class="hm-pbody">
+            <div class="hm-root">YY 9706.102-2021</div>
+            <div class="hm-lv">
+              <div class="hm-nd"><b>第 1 章</b>范围、目的</div>
+              <div class="hm-nd o"><b>第 3 章</b>术语定义</div>
+              <div class="hm-nd g"><b>第 4 章</b>通用要求</div>
+            </div>
+            <div class="hm-lv">
+              <div class="hm-lf">1.1 范围<br>1.2 目的<br>1.3 相关标准</div>
+              <div class="hm-lf">26 条术语<br>含英文全称</div>
+              <div class="hm-lf">4.1.1 电磁兼容<br>4.2 单一故障</div>
+            </div>
+          </div>
+          <div class="hm-pfoot"><span>102 节点 · 5 级</span>
+            <span>PNG · SVG · PDF · HTML</span></div>
+        </div>
+      </div>
+    </header>
 
-    <div class="hm-foot">
-      所有内容只存在这台电脑的浏览器里，重要内容请导出工程文件备份。
-    </div>
+    <section class="hm-sec2">
+      <div class="hm-shead">
+        <span class="hm-k">Capabilities</span>
+        <h2>为"要讲清楚一件事"而做的工具</h2>
+        <p>不是通用思维导图。每个功能都对应真实的整理与交付场景。</p>
+      </div>
+      <div class="hm-feats2">
+        <div class="hm-f2">
+          <div class="hm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="5"
+            rx="1.4"/><rect x="14" y="3" width="7" height="5" rx="1.4"/><rect x="14" y="10"
+            width="7" height="5" rx="1.4"/><path d="M10 5.5h4M10 5.5v7M10 12.5h4"/></svg></div>
+          <h3>三种布局方向</h3>
+          <p>思维导图向两侧分叉、向右层级树、自下而上组织图。同一份内容可切换，找最适合讲清楚的那种。</p>
+        </div>
+        <div class="hm-f2">
+          <div class="hm-ic"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h6"/></svg></div>
+          <h3>内容自适应列宽</h3>
+          <p>方框宽度按文字量自动分配，长内容不会被挤成多行。也可像 Excel 那样拖动改大小。</p>
+        </div>
+        <div class="hm-f2">
+          <div class="hm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="10" height="16"
+            rx="1.6"/><path d="M16 7h5M16 12h5M16 17h3"/></svg></div>
+          <h3>节点资料卡</h3>
+          <p>每个节点可挂独立备注资料卡。选中后在侧栏查看、编辑、保存，导出时一并渲染进图。</p>
+        </div>
+        <div class="hm-f2">
+          <div class="hm-ic"><svg viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7"/>
+            <path d="M18 3v7M15 6.5h6"/></svg></div>
+          <h3>图注系统</h3>
+          <p>节点角标 + 图底自动排版注释，两处开关独立控制。引用、参数、出处都能标。</p>
+        </div>
+        <div class="hm-f2">
+          <div class="hm-ic"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/>
+            <path d="M17 17l2 2 4-4"/></svg></div>
+          <h3>大纲多选编辑</h3>
+          <p>Ctrl / Shift 多选后批量删除、改色、折叠、复制移动。大型树结构不必逐个点。</p>
+        </div>
+        <div class="hm-f2">
+          <div class="hm-ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4"/>
+            <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></div>
+          <h3>完整导出链</h3>
+          <p>PNG（1~4 倍清晰度、可选画布比例）、SVG 矢量、PDF 打印、工程 JSON、单文件网页。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hm-sec2" id="hmRecentBox">
+      <div class="hm-shead">
+        <span class="hm-k">My Boards</span>
+        <h2>本机已保存的图</h2>
+        <p>数据只存在这台电脑的浏览器里。重要内容请导出工程文件备份。</p>
+      </div>
+      <div class="hm-recent2" id="hmRecent"></div>
+    </section>
   </div>
 </div>
 
@@ -3433,7 +3427,7 @@ function renderHomeRecent(){
   const box = document.getElementById('hmRecent');
   if (!box) return;
   if (!Array.isArray(DOCS) || !DOCS.length){
-    box.innerHTML = '';
+    box.innerHTML = '<div class="empty">还没有保存的图。点上面「新建空白画板」开始。</div>';
     return;
   }
   let h = '';
